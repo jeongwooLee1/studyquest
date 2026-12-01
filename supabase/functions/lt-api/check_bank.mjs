@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 import { readdirSync } from 'node:fs';
 const d = dirname(fileURLToPath(import.meta.url)) + '/';
-const names = ['math_m1','rec_e56','math_e4','rec_units','e4_sets','geo_e','eng_diag','eng_gram','eng_voc','eng_m1_mw','eng_m1_ph','eng_sq_check','math_eqw','math_m2','kor_diag','sci_gas','sci_force','sci_gas_unit','kor_m1_grammar','kor_e4_read','kor_m1_lit','kor_m1_read','geo_sets','kor_m1_vocab5'];
+const names = ['math_m1','rec_e56','math_e4','rec_units','e4_sets','geo_e','eng_diag','eng_gram','eng_voc','eng_m1_mw','eng_m1_ph','eng_sq_check','math_eqw','math_m2','kor_diag','sci_gas','sci_force','sci_gas_unit','sci_final','kor_m1_grammar','kor_e4_read','kor_m1_lit','kor_m1_read','geo_sets','kor_m1_vocab5'];
 const skip = ['sci_common'];
 const missing = readdirSync(d + 'tests').map((f) => f.replace(/\.ts$/, '')).filter((f) => !names.includes(f) && !skip.includes(f));
 if (missing.length) { console.log('실패: names 목록에 없는 tests 파일 ' + missing.join(',') + ' — 위 names 에 추가하세요'); process.exit(1); }
