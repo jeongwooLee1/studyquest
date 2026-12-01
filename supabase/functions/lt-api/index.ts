@@ -47,6 +47,7 @@ import { KOR_M1_DIAG, KOR_E4_DIAG } from './tests/kor_diag.ts';
 import { SCI_GAS_SETS } from './tests/sci_gas.ts';
 import { SCI_FORCE_SETS } from './tests/sci_force.ts';
 import { SCI_GAS_UNIT } from './tests/sci_gas_unit.ts';
+import { SCI_FINAL_SETS } from './tests/sci_final.ts';
 import { KOR_M1_GRAMMAR } from './tests/kor_m1_grammar.ts';
 import { KOR_E4_READ } from './tests/kor_e4_read.ts';
 import { KOR_M1_LIT } from './tests/kor_m1_lit.ts';
@@ -58,7 +59,7 @@ import { attemptCoach, dailyCoach, PLAN, SQ_USER, sqSummary } from './coach.ts';
 import { handleWork } from './work.ts';
 import { chatCounts, handleChat } from './chat.ts';
 
-const TESTS: Record<string, any> = Object.fromEntries([MATH_M1, MATH_E4, GEO_E, REC_1, REC_2, REC_3, REC_4, ...UNIT_SETS, ...E4_SETS, ...ENG_DIAG, ...ENG_GRAM_SETS, KOR_M1_DIAG, KOR_E4_DIAG, ...SCI_GAS_SETS, SCI_GAS_UNIT, ...SCI_FORCE_SETS, KOR_M1_GRAMMAR, KOR_E4_READ, KOR_M1_LIT, KOR_M1_READ, ...GEO_SETS, ...MATH_EQW_SETS, ...MATH_M2_SETS, ...ENG_VOC_SETS, ENG_M1_MW, ENG_M1_PH, ...ENG_SQ_SETS, ...KOR_V5_SETS].map((t) => [t.id, t]));
+const TESTS: Record<string, any> = Object.fromEntries([MATH_M1, MATH_E4, GEO_E, REC_1, REC_2, REC_3, REC_4, ...UNIT_SETS, ...E4_SETS, ...ENG_DIAG, ...ENG_GRAM_SETS, KOR_M1_DIAG, KOR_E4_DIAG, ...SCI_GAS_SETS, SCI_GAS_UNIT, ...SCI_FORCE_SETS, ...SCI_FINAL_SETS, KOR_M1_GRAMMAR, KOR_E4_READ, KOR_M1_LIT, KOR_M1_READ, ...GEO_SETS, ...MATH_EQW_SETS, ...MATH_M2_SETS, ...ENG_VOC_SETS, ENG_M1_MW, ENG_M1_PH, ...ENG_SQ_SETS, ...KOR_V5_SETS].map((t) => [t.id, t]));
 const SITE = 'https://study.blissme.ai/leveltest/';
 const GRACE_MS = 2 * 60 * 1000; // 마감 후 네트워크 지연 허용
 
