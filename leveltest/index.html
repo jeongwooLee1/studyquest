@@ -95,7 +95,7 @@
     <ul class="chips" id="t-chips"></ul>
     <ul class="rules">
       <li>연습장과 연필을 준비하고, 계산은 연습장에 해요.</li>
-      <li>문제마다 ①~⑤ 중에서 답을 하나 골라요.</li>
+      <li>보기가 있으면 답을 하나 고르고, 빈칸·서술형은 직접 써요.</li>
       <li>시작하면 타이머가 바로 돌아가요. <b>시간이 끝나면 자동으로 제출</b>돼요.</li>
       <li>모르는 문제는 <b>찍지 말고 「잘 모르겠어요」</b>를 눌러요. 찍어서 맞으면 모르는 부분을 찾을 수 없어요.</li>
       <li>답은 바로바로 저장돼요. 창이 꺼져도 다시 열면 이어서 풀 수 있어요.</li>
@@ -231,6 +231,11 @@
       h += '<div class="opts">' + q.options.map(function (o, i) {
         return '<button class="opt' + (a.v === i + 1 ? ' on' : '') + '" data-opt="' + (i + 1) + '"><span class="c">' + LT.CIRC[i] + '</span><span>' + LT.md(o) + '</span></button>';
       }).join('') + '</div>';
+    } else if (q.type === 'text' || q.type === 'essay') {
+      h += '<div class="ans">' + (q.type === 'essay'
+        ? '<textarea class="txt" data-txt maxlength="600" placeholder="문장으로 써요">' + LT.esc(a.v || '') + '</textarea>'
+        : '<input class="txt" data-txt maxlength="40" autocomplete="off" placeholder="답을 써요" value="' + LT.esc(a.v || '') + '">') +
+        '<div class="hint">' + (q.type === 'essay' ? '쓴 답은 기록에 남아요. 제출하면 모범답안을 보여 줘요.' : '낱말로 짧게 써요') + '</div></div>';
     } else {
       var vals = q.type === 'nums' ? (Array.isArray(a.v) ? a.v : []) : [a.v || ''];
       var labels = q.type === 'nums' ? q.labels : [''];
@@ -277,7 +282,7 @@
     return q.type === 'nums' ? (Array.isArray(a.v) ? (a.v[activeBox] || '') : '') : String(a.v || '');
   }
   function key(k) {
-    var q = S.qs[S.cur]; if (!q || q.type === 'choice') return;
+    var q = S.qs[S.cur]; if (!q || q.type === 'choice' || q.type === 'text' || q.type === 'essay') return;
     var v = curVal(q);
     if (k === '⌫') v = v.slice(0, -1);
     else if (k === 'C') v = '';
@@ -305,8 +310,17 @@
     else if (b.dataset.box) { activeBox = Number(b.dataset.box); renderQ(); }
     else if (b.dataset.dk) { if (S.answers[q.id] && S.answers[q.id].dk) delete S.answers[q.id]; else S.answers[q.id] = { dk: true }; markDirty(); renderQ(); }
   });
+  // 글로 쓰는 답: 다시 그리지 않고 값만 저장(한글 조합이 끊기지 않게)
+  $('qwrap').addEventListener('input', function (e) {
+    if (!e.target.hasAttribute('data-txt')) return;
+    var q = S.qs[S.cur], v = e.target.value;
+    if (v.trim()) S.answers[q.id] = { v: v }; else delete S.answers[q.id];
+    var dk = $('qwrap').querySelector('[data-dk]'); dk.classList.remove('on'); dk.textContent = '🤔 잘 모르겠어요';
+    markDirty();
+  });
   document.addEventListener('keydown', function (e) {
     if ($('test').classList.contains('hidden') || $('modal-root').firstChild) return;
+    if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
     var q = S.qs[S.cur];
     if (/^[0-9]$/.test(e.key) && q.type === 'choice') { var n = Number(e.key); if (n >= 1 && n <= q.options.length && !fastPick(q, n)) { S.answers[q.id] = { v: n }; markDirty(); renderQ(); } return; }
     if (/^[0-9./]$/.test(e.key)) { key(e.key); e.preventDefault(); }
@@ -430,16 +444,18 @@
   function reviewHtml(list) {
     var wrong = list.filter(function (p) { return !p.correct; }).length;
     var h = '<div class="card"><h2>정답과 풀이</h2><p class="muted" style="margin:-6px 0 10px">틀린 문제는 풀이를 읽고 → 덮고 → 연습장에 다시 풀어 봐요.</p>' +
-      '<div class="rvflt" id="rv-flt"><button data-f="wrong" class="on">틀린 문제 ' + wrong + '개</button><button data-f="all">전체</button></div>';
+      '<div class="rvflt" id="rv-flt"><button data-f="wrong" class="on">틀린 문제 ' + wrong + '개' + (list.some(function (p) { return p.type === 'essay'; }) ? ' · 서술형' : '') + '</button><button data-f="all">전체</button></div>';
     list.forEach(function (p) {
       var k = p.correct ? 'o' : p.dk ? 'd' : p.given == null ? 'b' : 'x';
       var label = { o: '정답', x: '오답', d: '모르겠어요', b: '안 풂' }[k];
-      h += '<div class="rv' + (p.correct ? ' hidden' : '') + '" data-ok="' + (p.correct ? 1 : 0) + '"><div class="rvh"><span class="res ' + k + '">' + p.no + '번 ' + label + '</span></div>' +
-        '<div class="rvq">' + LT.md(p.text) + '</div>' + LT.figure(p.fig) + '<ul class="rvo">' +
+      var isChoice = !p.type || p.type === 'choice';
+      // 서술형은 낱말 확인만으로는 모자라므로 맞아도 「틀린 문제」 목록에 남겨 모범답안과 비교하게 한다
+      h += '<div class="rv' + (p.correct && p.type !== 'essay' ? ' hidden' : '') + '" data-ok="' + (p.correct && p.type !== 'essay' ? 1 : 0) + '"><div class="rvh"><span class="res ' + k + '">' + p.no + '번 ' + label + '</span></div>' +
+        '<div class="rvq">' + LT.md(p.text) + '</div>' + LT.figure(p.fig) + (!isChoice ? LT.written(p) : '<ul class="rvo">' +
         p.options.map(function (o, i) {
           var n = i + 1, cls = n === p.answer ? 'k' : n === p.given ? 'g' : '';
           return '<li class="' + cls + '">' + LT.CIRC[i] + ' ' + LT.md(o) + (n === p.answer ? ' ✓ 정답' : n === p.given ? ' ← 내 답' : '') + '</li>';
-        }).join('') + '</ul>' +
+        }).join('') + '</ul>') +
         (p.trap ? '<div class="rvt">🔍 ' + LT.esc(p.trap) + '</div>' : '') +
         (p.explain ? '<div class="rve"><b>풀이</b> ' + LT.md(p.explain) + '</div>' : '') + '</div>';
     });

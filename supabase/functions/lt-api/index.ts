@@ -48,6 +48,7 @@ import { SCI_GAS_SETS } from './tests/sci_gas.ts';
 import { SCI_FORCE_SETS } from './tests/sci_force.ts';
 import { SCI_GAS_UNIT } from './tests/sci_gas_unit.ts';
 import { SCI_FINAL_SETS } from './tests/sci_final.ts';
+import { SCI_NAESIN_SETS } from './tests/sci_naesin.ts';
 import { KOR_M1_GRAMMAR } from './tests/kor_m1_grammar.ts';
 import { KOR_E4_READ } from './tests/kor_e4_read.ts';
 import { KOR_M1_LIT } from './tests/kor_m1_lit.ts';
@@ -59,7 +60,7 @@ import { attemptCoach, dailyCoach, PLAN, SQ_USER, sqSummary } from './coach.ts';
 import { handleWork } from './work.ts';
 import { chatCounts, handleChat } from './chat.ts';
 
-const TESTS: Record<string, any> = Object.fromEntries([MATH_M1, MATH_E4, GEO_E, REC_1, REC_2, REC_3, REC_4, ...UNIT_SETS, ...E4_SETS, ...ENG_DIAG, ...ENG_GRAM_SETS, KOR_M1_DIAG, KOR_E4_DIAG, ...SCI_GAS_SETS, SCI_GAS_UNIT, ...SCI_FORCE_SETS, ...SCI_FINAL_SETS, KOR_M1_GRAMMAR, KOR_E4_READ, KOR_M1_LIT, KOR_M1_READ, ...GEO_SETS, ...MATH_EQW_SETS, ...MATH_M2_SETS, ...ENG_VOC_SETS, ENG_M1_MW, ENG_M1_PH, ...ENG_SQ_SETS, ...KOR_V5_SETS].map((t) => [t.id, t]));
+const TESTS: Record<string, any> = Object.fromEntries([MATH_M1, MATH_E4, GEO_E, REC_1, REC_2, REC_3, REC_4, ...UNIT_SETS, ...E4_SETS, ...ENG_DIAG, ...ENG_GRAM_SETS, KOR_M1_DIAG, KOR_E4_DIAG, ...SCI_GAS_SETS, SCI_GAS_UNIT, ...SCI_FORCE_SETS, ...SCI_FINAL_SETS, ...SCI_NAESIN_SETS, KOR_M1_GRAMMAR, KOR_E4_READ, KOR_M1_LIT, KOR_M1_READ, ...GEO_SETS, ...MATH_EQW_SETS, ...MATH_M2_SETS, ...ENG_VOC_SETS, ENG_M1_MW, ENG_M1_PH, ...ENG_SQ_SETS, ...KOR_V5_SETS].map((t) => [t.id, t]));
 const SITE = 'https://study.blissme.ai/leveltest/';
 const GRACE_MS = 2 * 60 * 1000; // 마감 후 네트워크 지연 허용
 
@@ -125,7 +126,7 @@ async function wrongSources(sb: any, student: string, base: any) {
     const src = base.questions.find((q: any) => q.id === id), area = base.areas.find((a: any) => a.id === src.area);
     const ps = (last.result.perQ || []).filter((p: any) => srcId(p.id) === id && !p.correct), p = ps[ps.length - 1];
     const q = (p && qs.find((x: any) => x.id === p.id)) || src;
-    return { src, lesson: { src: id, no: base.questions.indexOf(src) + 1, area: area ? area.name : '', text: q.text, fig: q.fig, options: q.options, answer: q.answer,
+    return { src, lesson: { src: id, no: base.questions.indexOf(src) + 1, area: area ? area.name : '', type: q.type, text: q.text, fig: q.fig, options: q.options, answer: q.answer, labels: q.labels, unit: q.unit, found: p ? p.found : undefined, missing: p ? p.missing : undefined,
       given: p ? p.given : null, dk: !!(p && p.dk), trap: p ? p.trap : null, explain: q.explain || '', tip: area && area.study ? area.study[1] || area.study[0] : '' } };
   });
 }
@@ -142,7 +143,7 @@ function twinOf(testId: string, src: any, sd: number, used: string[] = []) {
   return { id: `${src.id}~v${k}-${sd.toString(36)}`, src: src.id, area: src.area, type: 'choice', text: v.text, fig: v.fig, options: idx.map((i: number) => v.options[i]),
     answer: pos(v.answer), traps: (v.traps || []).map((t: any) => ({ ...t, a: pos(t.a) })), explain: v.explain || '', fastSec: v.fastSec ?? src.fastSec };
 }
-const publicQ = (q: any) => { const { answer: _a, traps: _t, explain: _e, ...rest } = q; return rest; };
+const publicQ = (q: any) => { const { answer: _a, traps: _t, explain: _e, accept: _c, keys: _k, need: _n, ...rest } = q; return rest; };
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, authorization, apikey', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, 'content-type': 'application/json' } });
@@ -152,10 +153,7 @@ function safeEq(a: unknown, b: unknown) { const x = String(a || ''), y = String(
 const randTok = () => [...crypto.getRandomValues(new Uint8Array(18))].map((b) => b.toString(16).padStart(2, '0')).join('');
 const escH = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const publicQuestions = (test: any) => test.questions.map((q: any) => {
-  const { answer: _a, traps: _t, explain: _e, ...rest } = q; // 정답·함정·풀이는 제출 전엔 내려보내지 않음
-  return rest;
-});
+const publicQuestions = (test: any) => test.questions.map(publicQ); // 정답·함정·풀이·채점 낱말은 제출 전엔 내려보내지 않음
 const testMeta = (test: any) => ({ id: test.id, title: test.title, subtitle: test.subtitle, minutes: test.minutes, count: test.questions.length, practice: !!test.practice, passMsg: test.passMsg || '',
   areas: test.areas.map((a: any) => ({ id: a.id, group: a.group, name: a.name, unit: a.unit, why: a.why, study: a.study })) });
 // 아이에게 보여주는 결과. 레벨테스트는 정답·풀이 없음(재시험 대비), 복습 문제지(practice)는 문항별 정답·풀이까지
@@ -163,7 +161,7 @@ const kidResult = (res: any, test: any) => ({ score: res.score, total: res.total
   areas: res.areas.map((a: any) => ({ id: a.id, group: a.group, name: a.name, correct: a.correct, total: a.total, level: a.level })),
   review: test.practice ? res.perQ.map((p: any) => {
     const q = test.questions.find((x: any) => x.id === p.id);
-    return { no: p.no, text: q.text, fig: q.fig, options: q.options, given: p.given, answer: q.answer, correct: p.correct, dk: p.dk, trap: p.trap, explain: q.explain };
+    return { no: p.no, type: q.type, text: q.text, fig: q.fig, options: q.options, labels: q.labels, unit: q.unit, found: p.found, missing: p.missing, given: p.given, answer: q.answer, correct: p.correct, dk: p.dk, trap: p.trap, explain: q.explain };
   }) : undefined });
 const sha256 = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
@@ -271,6 +269,8 @@ function cleanAnswers(test: any, answers: any) {
     if (a.dk) { out[q.id] = { dk: true }; continue; }
     if (q.type === 'choice') { const n = Number(a.v); if (Number.isInteger(n) && n >= 1 && n <= q.options.length) out[q.id] = { v: n }; }
     else if (q.type === 'num') { if (a.v != null && String(a.v).trim()) out[q.id] = { v: String(a.v).slice(0, 24) }; }
+    else if (q.type === 'text') { if (a.v != null && String(a.v).trim()) out[q.id] = { v: String(a.v).slice(0, 40) }; }
+    else if (q.type === 'essay') { if (a.v != null && String(a.v).trim()) out[q.id] = { v: String(a.v).slice(0, 600) }; }
     else if (q.type === 'nums') { if (Array.isArray(a.v)) out[q.id] = { v: q.answer.map((_: any, i: number) => String(a.v[i] ?? '').slice(0, 24)) }; }
   }
   return out;

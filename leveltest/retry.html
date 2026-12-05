@@ -99,7 +99,7 @@
     var given = L.dk ? '<b>내 답</b> 잘 모르겠어요' : '';
     app.innerHTML = '<div class="card"><div class="step">STEP 1 · 틀린 문제 설명 ' + (i + 1) + ' / ' + n + '</div>' +
       '<h2 style="margin:6px 0 0">' + LT.esc(info.title) + ' · ' + L.no + '번 유형' + (L.area ? ' <span class="muted">(' + LT.esc(L.area) + ')</span>' : '') + '</h2>' +
-      '<div class="qtext">' + LT.md(L.text) + '</div>' + LT.figure(L.fig) + optsHtml(L, { answer: L.answer, given: L.dk ? null : L.given }) +
+      '<div class="qtext">' + LT.md(L.text) + '</div>' + LT.figure(L.fig) + (L.options ? optsHtml(L, { answer: L.answer, given: L.dk ? null : L.given }) : LT.written(L)) +
       (given ? '<div class="box trap">' + given + '</div>' : '') +
       (L.trap ? '<div class="box trap"><b>🔍 왜 틀렸을까?</b>' + LT.esc(L.trap) + '</div>' : '') +
       (L.explain ? '<div class="box exp"><b>풀이</b>' + LT.md(L.explain) + '</div>' : '') +

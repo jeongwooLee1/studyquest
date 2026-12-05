@@ -14,6 +14,15 @@ export function parseNum(raw: unknown): Num | null {
 }
 export const sameVal = (a: Num | null, b: Num | null) => !!a && !!b && a.n * b.d === b.n * a.d;
 
+// ── 말로 쓰는 답: 띄어쓰기·문장부호를 빼고 비교 ──
+export const normText = (s: unknown) => String(s ?? '').toLowerCase().replace(/[\s.,·!?'"()\[\]~_-]/g, '');
+// 서술형: keys(낱말 묶음) 중 답에 들어 있는 묶음과 빠진 묶음. 낱말 확인일 뿐 문장의 옳고 그름은 못 보므로 모범답안을 함께 보여 준다
+export function essayCheck(q: any, v: unknown) {
+  const s = normText(v), found: string[] = [], missing: string[] = [];
+  for (const group of q.keys as string[][]) { const hit = group.find((w) => s.includes(normText(w))); if (hit) found.push(hit); else missing.push(group[0]); }
+  return { found, missing, ok: found.length >= (q.need ?? q.keys.length) };
+}
+
 // ── 채점 ──
 export function gradeOne(q: any, given: any) {
   const dk = !!(given && given.dk);
@@ -31,6 +40,10 @@ export function gradeOne(q: any, given: any) {
         if (q.reduced && sameVal(g, a)) trap = '끝까지 약분하지 않음 (기약분수가 아님)';
         else { const t = (q.traps || []).find((t: any) => sameVal(g, parseNum(t.a))); if (t) trap = t.note; }
       }
+    } else if (q.type === 'text') {
+      correct = [q.answer, ...(q.accept || [])].some((a: string) => normText(a) === normText(v));
+    } else if (q.type === 'essay') {
+      correct = essayCheck(q, v).ok;
     } else if (q.type === 'nums') {
       const arr = Array.isArray(v) ? v : [];
       correct = q.answer.every((a: string, i: number) => sameVal(parseNum(arr[i]), parseNum(a)));
@@ -43,7 +56,8 @@ export function gradeOne(q: any, given: any) {
 export function grade(test: any, answers: any, qtimes: any) {
   const perQ = test.questions.map((q: any, i: number) => {
     const r = gradeOne(q, answers?.[q.id]);
-    return { no: i + 1, id: q.id, area: q.area, ...r, given: answers?.[q.id]?.v ?? null, answer: q.answer, sec: Math.round(Number(qtimes?.[q.id]) || 0) };
+    const e = q.type === 'essay' && !r.dk && !r.blank ? essayCheck(q, answers?.[q.id]?.v) : null;
+    return { no: i + 1, id: q.id, area: q.area, ...r, ...(e ? { found: e.found, missing: e.missing } : {}), given: answers?.[q.id]?.v ?? null, answer: q.answer, sec: Math.round(Number(qtimes?.[q.id]) || 0) };
   });
   const areas = test.areas.map((a: any) => {
     const qs = perQ.filter((p: any) => p.area === a.id);

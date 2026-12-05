@@ -243,8 +243,27 @@ window.LT = (function () {
     o.push('</svg>');
     return o.join('');
   }
+  // 단답(text)·서술형(essay)·객관식이 아닌 문제의 답 보여 주기. p: {type, given, answer, dk, found, missing, labels, unit}
+  function written(p, who) {
+    var unit = p.unit ? ' ' + esc(p.unit) : '';
+    var show = function (v) {
+      if (v == null || v === '') return '—';
+      if (Array.isArray(v)) return v.map(function (x, i) { return esc((p.labels || [])[i] || '') + ' ' + esc(x || '—'); }).join(' · ');
+      return esc(v).replace(/\n/g, '<br>') + unit;
+    };
+    var h = '<div class="written"><div><em>' + (who || '내 답') + '</em> ' + (p.dk ? '모르겠어요' : show(p.given)) + '</div>' +
+      '<div class="model"><em>' + (p.type === 'essay' ? '모범답안' : '정답') + '</em> ' + show(p.answer) + '</div>';
+    if (p.type === 'essay' && (p.found || p.missing)) {
+      h += '<div class="kw">' + (p.found || []).map(function (w) { return '<span class="ok">✓ ' + esc(w) + '</span>'; }).join('') +
+        (p.missing || []).map(function (w) { return '<span class="no">✗ ' + esc(w) + '</span>'; }).join('') + '</div>' +
+        '<div class="kwnote">낱말만 자동으로 확인해요. 모범답안과 비교해 문장의 뜻이 맞는지 스스로 확인하세요.</div>';
+    }
+    return h + '</div>';
+  }
+
   function figure(fig) {
     if (!fig) return '';
+    if (fig.type === 'svg') return '<div class="fig">' + fig.svg + '</div>'; // 서버의 문제 파일에서 직접 그린 그림
     if (fig.type === 'solid' && /^(cylinder|cone|sphere|hemisphere)$/.test(fig.kind)) return '<div class="fig">' + roundSVG(fig) + '</div>';
     if (fig.type === 'solid') return '<div class="fig">' + solidSVG(fig) + '</div>';
     if (fig.type === 'coord') return '<div class="fig">' + coordSVG(fig) + '</div>';
@@ -408,5 +427,5 @@ window.LT = (function () {
   var NICK = { k1: '🐰 토끼', k2: '🐻 곰', k3: '🐥 병아리' };
   function nick(v) { return NICK[v] || v; }
 
-  return { nick: nick, coachCard: coachCard, coachOpen: coachOpen, coachFab: coachFab, workUpload: workUpload, API: API, api: api, esc: esc, md: md, fmtNum: fmtNum, validNum: validNum, figure: figure, CIRC: CIRC, LEVEL: LEVEL, kst: kst, mmss: mmss, store: store, FAST_SEC: FAST_SEC, FAST_WARN: FAST_WARN, fastWarn: fastWarn };
+  return { nick: nick, coachCard: coachCard, coachOpen: coachOpen, coachFab: coachFab, workUpload: workUpload, API: API, api: api, esc: esc, md: md, fmtNum: fmtNum, validNum: validNum, figure: figure, written: written, CIRC: CIRC, LEVEL: LEVEL, kst: kst, mmss: mmss, store: store, FAST_SEC: FAST_SEC, FAST_WARN: FAST_WARN, fastWarn: fastWarn };
 })();
