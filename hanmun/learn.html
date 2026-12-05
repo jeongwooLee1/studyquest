@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>한문 뜻 먼저 배우기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5fb;color:#1d2233;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:8px}
+.top a,.top button{font:inherit;font-size:13px;font-weight:700;color:#1d2233;background:#fff;border:1px solid #dfe2ee;border-radius:9px;padding:6px 10px;text-decoration:none;cursor:pointer}
+.top b{margin-left:auto;font-size:15px}
+.bar{height:6px;background:#e2e5f2;border-radius:6px;margin:10px 0 12px;overflow:hidden}
+.bar i{display:block;height:100%;background:#4f46e5}
+.card{background:#fff;border:1px solid #e3e6f1;border-radius:18px;padding:16px;margin:0 0 12px;box-shadow:0 2px 10px rgba(30,40,90,.06)}
+h1{margin:0;text-align:center;font-size:20px}
+.big{font-family:"Apple SD Gothic Neo","Noto Serif KR",serif;text-align:center;font-weight:700;line-height:1.35;margin:6px 0}
+h2{margin:0 0 10px;font-size:14px;color:#4f46e5}
+.clause+.clause{margin-top:14px;padding-top:12px;border-top:1px dashed #d5d9ea}
+.read{font-size:14px;font-weight:800;margin:0 0 8px}
+.chars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ch{background:#eef0ff;border-radius:12px;text-align:center;padding:8px 2px}
+.ch span{display:block;font-size:34px;line-height:1.25;font-weight:700}
+.ch small{display:block;font-size:12px;line-height:1.35}
+.ch small b{display:block;font-size:15px}
+.mean{font-size:19px;font-weight:800;margin:0}
+p{margin:8px 0 0}
+.lb{font-size:12px;font-weight:800;color:#6b7191;display:block}
+.src{font-size:13px;color:#6b7191}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:1.5px solid #d5d9ea;border-radius:12px;padding:11px 12px;margin-top:8px;cursor:pointer;touch-action:manipulation}
+.opt.ok{background:#e3f8ea;border-color:#16a34a}
+.opt.no{background:#fde8e8;border-color:#dc2626}
+.fb{margin-top:10px;padding:10px 12px;border-radius:12px;background:#f1f2fa;font-size:15px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(244,245,251,.96);border-top:1px solid #dfe2ee;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.nav div{max-width:532px;margin:0 auto;display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.nav button{font:inherit;font-size:17px;font-weight:800;border-radius:14px;padding:13px;border:1.5px solid #4f46e5;background:#4f46e5;color:#fff;cursor:pointer;touch-action:manipulation}
+.nav button.g{background:#fff;color:#4f46e5}
+.nav button:disabled{opacity:.35}
+#list{display:none}
+#list button{display:flex;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid #e3e6f1;border-radius:12px;padding:10px 12px;margin-top:8px;cursor:pointer}
+#list button.cur{border-color:#4f46e5;background:#eef0ff}
+#list em{font-style:normal;color:#6b7191;min-width:22px}
+#list small{display:block;color:#6b7191}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a href="/" target="_top">🏠 앱</a><button id="toggle">📚 목록</button><b id="num"></b></div>
+<div class="bar"><i id="bar"></i></div>
+<div id="view"></div>
+<div id="list"></div>
+</main>
+<div class="nav" id="nav"><div><button class="g" id="prev">◀ 이전</button><button id="next">다음 ▶</button></div></div>
+<script>
+// k 한글, m 대표 뜻, c 끊어 읽기 [읽기, "한자 훈 음|..."], lit 직역, easy 쉬운 말, ex 예문, src 출전, story 유래
+var D = [
+{k:'형설지공',m:'고생하며 공부한 보람',c:[['','螢 반딧불 형|雪 눈 설|之 ~의 지|功 공 공']],lit:'반딧불과 눈의 공(노력으로 얻은 결과)',easy:'어려운 형편에서도 열심히 공부해서 좋은 결과를 얻는 것이에요.',ex:'밤늦게까지 틈틈이 공부해 시험에 붙었으니 형설지공이네.',src:'중국 역사책 『진서』, 옛 어린이 학습서 『몽구』',story:'옛날 중국 진나라의 차윤은 집이 가난해 등불을 켤 기름을 살 수 없었어요. 그래서 여름밤에 반딧불을 얇은 주머니에 모아 그 빛으로 책을 읽었어요. 손강이라는 사람도 기름이 없어서 겨울밤에 쌓인 눈에 비친 빛으로 책을 읽었어요. 두 사람은 뒤에 높은 벼슬에 올랐어요.'},
+{k:'우공이산',m:'끈기 있게 하면 큰일을 이룸',c:[['','愚 어리석을 우|公 귀인 공|移 옮길 이|山 메 산']],lit:'우공(어리석은 노인이라는 뜻의 이름)이 산을 옮기다',easy:'남들이 안 된다고 해도 꾸준히 하면 결국 해낼 수 있다는 말이에요.',ex:'하루 단어 열 개씩 외워 한 권을 끝냈어. 우공이산이야.',src:'『열자』 「탕문」 편',story:'아흔 살 가까운 우공은 집 앞의 큰 산 두 개가 길을 막아 불편하자, 가족과 함께 산을 옮기기 시작했어요. 사람들이 비웃자 우공은 "내가 죽어도 아들이 있고 손자가 있다. 산은 더 커지지 않으니 언젠가는 평평해진다"고 말했어요. 이 정성에 감동한 하늘의 임금이 산을 옮겨 주었다고 해요.'},
+{k:'고진감래',m:'고생 끝에 낙이 옴',c:[['','苦 쓸 고|盡 다할 진|甘 달 감|來 올 래']],lit:'쓴 것이 다하면 단 것이 온다',easy:'힘든 일을 잘 견디면 뒤에 즐거운 일이 온다는 말이에요. 낙은 즐거움이에요.',ex:'힘들게 연습하더니 대회에서 상을 받았네. 고진감래야.',src:'특별한 옛이야기(고사)가 없는 말',story:'글자의 맛으로 만든 말이에요. 쓴맛(苦)은 고생을, 단맛(甘)은 즐거움을 빗대요. 반대말은 흥진비래(즐거운 일이 다하면 슬픈 일이 온다)예요.'},
+{k:'어부지리',m:'둘이 다툴 때 제삼자가 이익을 봄',c:[['','漁 고기 잡을 어|夫 지아비 부|之 ~의 지|利 이로울 리']],lit:'어부의 이익',easy:'두 사람이 싸우는 사이에 상관없던 다른 사람(제삼자)이 이득을 챙기는 거예요.',ex:'두 친구가 마지막 빵을 놓고 다투는 사이 동생이 먹었어. 어부지리지.',src:'『전국책』 「연책」',story:'조나라가 연나라를 치려 하자 소대라는 사람이 조나라 왕에게 이야기했어요. "조개가 입을 벌리고 볕을 쬐는데 도요새가 속살을 쪼았습니다. 조개는 입을 다물어 부리를 물었고 둘 다 놓지 않았습니다. 지나가던 어부가 둘을 한꺼번에 잡았습니다." 두 나라가 싸우면 힘센 진나라만 이득을 본다는 뜻이었고, 왕은 공격을 그만두었어요.'},
+{k:'조삼모사',m:'잔꾀로 남을 속임',c:[['','朝 아침 조|三 석 삼|暮 저물 모|四 넉 사']],lit:'아침에 세 개, 저녁에 네 개',easy:'겉모양만 바꿔서 똑같은 것을 다른 것처럼 속이는 꾀예요.',ex:'값은 그대로인데 이름만 "할인"이라니 조삼모사네.',src:'『열자』 「황제」 편, 『장자』 「제물론」',story:'원숭이를 기르는 사람이 먹이가 모자라자 "도토리를 아침에 세 개, 저녁에 네 개 주겠다"고 했어요. 원숭이들이 화를 내자 "그럼 아침에 네 개, 저녁에 세 개 주겠다"고 했더니 모두 기뻐했어요. 하루에 일곱 개인 것은 똑같은데 말이에요.'},
+{k:'주마간산',m:'대충 훑어봄',c:[['','走 달릴 주|馬 말 마|看 볼 간|山 메 산']],lit:'달리는 말 위에서 산을 본다',easy:'자세히 살피지 않고 겉만 빠르게 보고 지나가는 거예요.',ex:'교과서를 주마간산으로 넘겼더니 기억나는 게 없어.',src:'비슷한 말 "주마간화(走馬看花, 말을 달리며 꽃을 봄)"는 당나라 맹교의 시 「등과후」에서 나왔다고 해요',story:'맹교는 여러 번 떨어진 끝에 과거 시험에 붙고, 신이 나서 "말을 달려 하루 만에 장안의 꽃을 다 보았다"고 시를 지었어요. 처음에는 기쁜 마음을 나타낸 말이었지만, 뒤에 "대충 본다"는 뜻으로 쓰이게 되었어요. 우리나라에서는 꽃 대신 산을 넣은 주마간산을 많이 써요.'},
+{k:'유비무환',m:'준비가 있으면 걱정이 없음',c:[['','有 있을 유|備 갖출 비|無 없을 무|患 근심 환']],lit:'갖춤이 있으면 근심이 없다',easy:'미리 준비해 두면 나중에 걱정할 일이 없다는 말이에요.',ex:'우산을 챙겨 왔더니 비가 와도 괜찮아. 유비무환!',src:'『서경』 「열명」, 『춘추좌씨전』',story:'『서경』에는 부열이라는 신하가 은나라 임금에게 "일마다 준비가 있어야 하니, 준비가 있으면 걱정이 없습니다"라고 말한 내용이 있어요. 『춘추좌씨전』에도 "편안할 때 위험을 생각하고, 생각하면 준비하게 되며, 준비하면 걱정이 없다"는 말이 나와요.'},
+{k:'동고동락',m:'괴로움과 즐거움을 함께함',c:[['','同 한가지 동|苦 쓸 고|同 한가지 동|樂 즐길 락']],lit:'괴로움을 같이하고 즐거움을 같이한다',easy:'힘들 때도 좋을 때도 늘 함께하는 사이를 말해요. "한가지"는 "같다"는 뜻이에요.',ex:'3년 동안 동고동락한 동아리 친구들이야.',src:'특별한 옛이야기(고사)가 없는 말',story:'같을 동(同)을 두 번 써서 "고생(苦)도 같이, 즐거움(樂)도 같이"라는 뜻을 만든 말이에요.'},
+{k:'역지사지',m:'처지를 바꾸어 생각함',c:[['','易 바꿀 역|地 땅 지|思 생각 사|之 그것 지']],lit:'처지(地)를 바꾸어 그것을 생각한다',easy:'내가 상대방이라면 어떨지 생각해 보는 거예요. 여기서 地는 "처지, 입장"이에요. 易는 "쉬울 이"로도 읽지만 여기서는 "바꿀 역"이에요.',ex:'동생이 왜 화났는지 역지사지해 봤어.',src:'『맹자』 「이루」 편의 "역지즉개연"에서 나온 말',story:'맹자는 나랏일에 바빴던 우임금·후직과, 가난해도 즐겁게 공부한 안회를 두고 "처지를 바꾸었다면(易地) 모두 똑같이 했을 것"이라고 말했어요. 이 말에서 "처지를 바꾸어 생각한다"는 역지사지가 나왔어요.'},
+{k:'불치하문',m:'아랫사람에게 묻는 것을 부끄러워하지 않음',c:[['','不 아닐 불|恥 부끄러울 치|下 아래 하|問 물을 문']],lit:'아래에 묻는 것을 부끄러워하지 않는다',easy:'나보다 어리거나 지위가 낮은 사람에게도 모르면 물어보는 태도예요.',ex:'선배인데도 후배에게 사용법을 물었어. 불치하문이지.',src:'『논어』 「공야장」 편',story:'제자 자공이 "공문자라는 사람은 왜 시호(죽은 뒤에 붙이는 이름)에 문(文) 자를 받았습니까?" 하고 물었어요. 공자는 "영리하면서도 배우기를 좋아하고, 아랫사람에게 묻는 것을 부끄러워하지 않았기 때문"이라고 대답했어요.'},
+{k:'모순',m:'창과 방패. 말이나 행동의 앞뒤가 서로 맞지 않음',c:[['','矛 창 모|盾 방패 순']],lit:'창과 방패',easy:'앞에서 한 말과 뒤에서 한 말이 동시에 맞을 수 없는 상태예요.',ex:'"게임 안 해"라면서 게임을 하고 있으니 모순이야.',src:'『한비자』 「난일」 편',story:'초나라의 한 상인이 방패를 들고 "이 방패는 무엇으로도 뚫을 수 없다"고 자랑하고, 창을 들고는 "이 창은 무엇이든 뚫는다"고 자랑했어요. 누가 "그 창으로 그 방패를 찌르면 어떻게 되오?" 하고 묻자 상인은 대답하지 못했어요.'},
+{k:'사족',m:'뱀의 다리를 그림. 쓸데없는 군더더기',c:[['','蛇 긴 뱀 사|足 발 족']],lit:'뱀의 발',easy:'없어도 되는 것을 괜히 덧붙여서 오히려 망치는 거예요. 군더더기는 쓸데없이 붙은 것이에요.',ex:'발표 잘해 놓고 마지막 말은 사족이었어.',src:'『전국책』 「제책」',story:'초나라에서 여러 사람이 술 한 그릇을 두고 땅에 뱀을 가장 먼저 그리는 사람이 마시기로 했어요. 먼저 다 그린 사람이 여유를 부리며 "나는 발도 그릴 수 있다"고 발을 그렸어요. 그사이 다른 사람이 뱀을 완성하고 "뱀은 원래 발이 없다"며 술을 가져가 마셨어요.'},
+{k:'미생지신',m:'미생의 믿음. 약속을 우직하게 지키나 융통성이 없음',c:[['','尾 꼬리 미|生 날 생|之 ~의 지|信 믿을 신']],lit:'미생(사람 이름)의 믿음',easy:'우직하다는 건 고지식하게 한 가지만 지키는 것, 융통성이 없다는 건 상황에 맞게 바꿀 줄 모르는 거예요.',ex:'비가 쏟아지는데 약속한 운동장에 계속 서 있으면 미생지신이야.',src:'『장자』 「도척」 편, 『사기』 「소진열전」',story:'미생이라는 사람이 한 여자와 다리 아래에서 만나기로 약속했어요. 여자는 오지 않았는데 강물이 불어났어요. 미생은 약속 장소를 떠나지 않고 다리 기둥을 끌어안은 채 있다가 물에 빠져 죽었어요.'},
+{k:'오십보백보',m:'조금 차이는 있을 뿐 본질은 같음',c:[['','五 다섯 오|十 열 십|步 걸음 보|百 일백 백|步 걸음 보']],lit:'오십 걸음과 백 걸음',easy:'조금 낫고 못하고는 있어도 결국 똑같다는 말이에요. 본질은 "가장 중요한 바탕"이에요.',ex:'5분 늦은 거나 10분 늦은 거나 오십보백보야.',src:'『맹자』 「양혜왕」 편',story:'양혜왕이 "나는 백성을 잘 돌보는데 왜 백성이 늘지 않소?" 하고 물었어요. 맹자는 "싸움터에서 겁이 나 도망치는데, 오십 걸음 달아난 병사가 백 걸음 달아난 병사를 비웃으면 어떻습니까?" 하고 되물었어요. 왕이 "도망친 것은 똑같다"고 하자, 맹자는 왕의 정치도 이웃 나라와 크게 다르지 않다고 깨우쳐 주었어요.'},
+{k:'좌정관천',m:'우물 안에 앉아 하늘을 봄. 견문이 좁음',c:[['','坐 앉을 좌|井 우물 정|觀 볼 관|天 하늘 천']],lit:'우물에 앉아 하늘을 본다',easy:'견문은 보고 들어서 아는 것이에요. 아는 것이 좁으면서 그게 전부라고 여기는 거예요.',ex:'우리 반에서 1등이라고 세상에서 제일이라 여기면 좌정관천이지.',src:'당나라 한유의 글 「원도」',story:'한유는 "우물 안에 앉아 하늘을 보고 하늘이 작다고 말하는 것은, 하늘이 작은 것이 아니다"라고 썼어요. 보는 자리가 좁아서 작게 보일 뿐이라는 뜻이에요. "우물 안 개구리"와 비슷한 말이에요.'},
+{k:'백문불여일견',m:'백 번 듣는 것이 한 번 직접 보는 것만 못함',c:[['','百 일백 백|聞 들을 문|不 아닐 불|如 같을 여|一 한 일|見 볼 견']],lit:'백 번 들음이 한 번 봄과 같지 않다',easy:'여러 번 말로 듣는 것보다 직접 한 번 보는 것이 더 확실해요. 不如(불여)는 "~만 못하다"예요.',ex:'설명만 듣지 말고 실험을 직접 봐. 백문불여일견이야.',src:'『한서』 「조충국전」',story:'한나라 때 서쪽의 강족이 반란을 일으켰어요. 임금이 일흔이 넘은 장군 조충국에게 어떻게 하면 좋을지, 군사가 얼마나 필요한지 물었어요. 조충국은 "백 번 듣는 것이 한 번 보는 것만 못합니다. 멀리서는 판단하기 어려우니 직접 가서 보고 계획을 올리겠습니다"라고 대답했어요.'},
+{k:'개과천선',m:'지난날의 허물이나 잘못을 고쳐 착하게 됨',c:[['','改 고칠 개|過 지날·허물 과|遷 옮길 천|善 착할 선']],lit:'허물을 고치고 착한 쪽으로 옮겨 간다',easy:'허물은 잘못이에요. 나쁜 버릇을 버리고 좋은 사람으로 바뀌는 거예요.',ex:'매일 지각하던 친구가 개과천선해서 제일 먼저 와.',src:'『주역』 익괘의 "착한 것을 보면 옮겨 가고, 허물이 있으면 고친다"와 통하는 말',story:'함께 자주 소개되는 이야기가 있어요. 진나라의 주처는 젊을 때 난폭해서 마을 사람들이 호랑이, 교룡(물속 괴물)과 함께 "세 가지 골칫거리"로 꼽았어요. 주처는 호랑이와 교룡을 없앤 뒤 자기도 골칫거리였음을 깨닫고, 마음을 고쳐 공부해 훌륭한 사람이 되었어요(『진서』).'},
+{k:'반구저기',m:'잘못되었을 때 그 원인을 남이 아닌 자신에게서 찾음',c:[['','反 돌이킬 반|求 구할 구|諸 어조사 저|己 몸 기']],lit:'돌이켜 자기에게서 (원인을) 찾는다',easy:'일이 안 됐을 때 남 탓보다 먼저 내 잘못을 살피는 거예요. 諸는 보통 "모두 제"지만 여기서는 "~에게서"라는 뜻의 "저"로 읽어요.',ex:'시합에 지고 심판 탓 대신 내 연습을 돌아봤어. 반구저기지.',src:'『맹자』 「공손추」·「이루」 편',story:'맹자는 어진 사람을 활쏘기에 비유했어요. 화살이 과녁에 맞지 않으면 자기를 이긴 사람을 원망하지 않고, 돌이켜 자기에게서 원인을 찾을 뿐이라고 했어요.'},
+{k:'미안',m:'마음이 편치 않음. 남에게 대하여 부끄러움',c:[['','未 아닐 미|安 편안 안']],lit:'아직 편안하지 않다',easy:'남에게 잘못하거나 폐를 끼쳐 마음이 불편한 것이에요.',ex:'약속을 잊어서 정말 미안해.',src:'특별한 옛이야기가 없는 낱말(글자 구성으로 이해해요)',story:'未(아직 ~않다) + 安(편안하다)이에요. "내 마음이 편하지 않다"는 말이 사과하는 인사말이 되었어요.'},
+{k:'반성',m:'자신의 언행을 돌아봄',c:[['','反 돌이킬 반|省 살필 성']],lit:'돌이켜 살핀다',easy:'언행은 말과 행동이에요. 내가 한 말과 행동이 옳았는지 다시 생각해 보는 거예요.',ex:'화낸 일을 반성하고 먼저 사과했어.',src:'특별한 옛이야기가 없는 낱말(글자 구성으로 이해해요)',story:'反(돌이키다) + 省(살피다)이에요. 省은 "덜 생"으로도 읽지만(생략), 여기서는 "살필 성"이에요.'},
+{k:'학이시습지 불역열호',m:'배우고 때때로 익히면 또한 기쁘지 않은가',c:[['학이시습지(배우고 때때로 그것을 익히면)','學 배울 학|而 말 이을 이|時 때 시|習 익힐 습|之 그것 지'],['불역열호(또한 기쁘지 않겠는가)','不 아닐 불|亦 또 역|說 기쁠 열|乎 어조사 호']],lit:'배우고 때때로 그것을 익히면, 또한 기쁘지 아니한가',easy:'배운 것을 틈틈이 다시 익히면 알아 가는 기쁨이 있다는 말이에요. 說은 보통 "말씀 설"이지만 여기서는 "기쁠 열"이에요.',ex:'복습하니 어려운 문제가 풀려. 학이시습지 불역열호네!',src:'『논어』 「학이」 편 첫 구절',story:'공자의 말과 제자들과의 대화를 모은 책 『논어』는 이 말로 시작해요. 특별한 사건 이야기가 있는 것은 아니고, 공자가 배움의 기쁨을 말한 문장이에요.'},
+{k:'유불능즉당학 유부지즉당문',m:'하지 못함이 있으면 배우고, 알지 못함이 있으면 물어야 함',c:[['유불능즉당학(할 수 없는 것이 있으면 마땅히 배우고)','有 있을 유|不 아닐 불|能 능할 능|則 곧 즉|當 마땅 당|學 배울 학'],['유부지즉당문(알지 못하는 것이 있으면 마땅히 물어라)','有 있을 유|不 아닐 부|知 알 지|則 곧 즉|當 마땅 당|問 물을 문']],lit:'할 수 없음이 있으면 마땅히 배우고, 알지 못함이 있으면 마땅히 묻는다',easy:'못하면 배우고 모르면 물으라는 말이에요. 則은 "~하면", 當은 "마땅히 ~해야 한다"예요. 不은 ㅈ 앞에서 "부"로 읽어요(부지).',ex:'모르는 문제는 넘기지 말고 선생님께 여쭤보자.',src:'학교 학습지 문장. 처음 실린 책은 확인하지 못했어요',story:'얽힌 사건 이야기 대신 짜임을 보세요. 앞뒤가 "有~則當~"으로 똑같은 모양이에요. 不能(못함)에는 學(배움), 不知(모름)에는 問(물음)이 짝이에요.'},
+{k:'사유가의 왈가왈부 각진소회',m:'의논할 일이 있으면 옳다 그르다 하여 각자 생각을 늘어놓음',c:[['사유가의(일에 의논할 만한 것이 있으면)','事 일 사|有 있을 유|可 옳을·할 만할 가|議 의논할 의'],['왈가왈부(옳다고 말하고 그르다고 말하며)','曰 가로 왈|可 옳을 가|曰 가로 왈|否 아닐 부'],['각진소회(각자 품은 생각을 늘어놓는다)','各 각각 각|陳 베풀 진|所 바 소|懷 품을 회']],lit:'일에 의논할 만한 것이 있으면, 옳다 말하고 아니다 말하며, 각자 품은 바를 펼친다',easy:'의논할 때는 찬성이든 반대든 각자 생각을 솔직히 말하라는 뜻이에요. 曰(가로 왈)은 "말하다", 陳은 "늘어놓다"예요.',ex:'학급 회의에서 왈가왈부하며 각자 의견을 냈어.',src:'학교 학습지 문장. 처음 실린 책은 확인하지 못했어요',story:'얽힌 사건 이야기 대신 짜임을 보세요. ① 언제(의논할 일이 있을 때) ② 어떻게(옳다, 아니다 말하며) ③ 무엇을(각자의 생각을 말한다) 순서예요.'},
+{k:'독만권서 행만리로',m:'만 권의 책을 읽고 만 리의 길을 다녀라',c:[['독만권서(만 권의 책을 읽고)','讀 읽을 독|萬 일만 만|卷 책 권|書 글 서'],['행만리로(만 리의 길을 다녀라)','行 다닐 행|萬 일만 만|里 마을·거리 단위 리|路 길 로']],lit:'만 권의 책을 읽고, 만 리의 길을 간다',easy:'책으로 많이 배우고, 직접 다니며 경험도 많이 쌓으라는 말이에요.',ex:'책에서 본 유적지를 직접 가 봤어. 독만권서 행만리로!',src:'명나라 화가 동기창의 『화선실수필』',story:'동기창은 그림을 잘 그리는 법을 말하면서 "만 권의 책을 읽고 만 리의 길을 다니면, 마음속의 지저분한 것이 사라지고 아름다운 풍경이 저절로 떠오른다"고 했어요. 지금은 공부와 경험을 함께 하라는 뜻으로 널리 써요.'},
+{k:'기소불욕 물시어인',m:'자기가 하기 싫은 것을 남에게 행하지 말라',c:[['기소불욕(자기가 하고 싶지 않은 것을)','己 몸 기|所 바 소|不 아닐 불|欲 하고자 할 욕'],['물시어인(남에게 하지 말라)','勿 말 물|施 베풀 시|於 어조사 어|人 사람 인']],lit:'자기가 바라지 않는 것을 남에게 베풀지 말라',easy:'내가 당하기 싫은 일은 남에게도 하지 말라는 말이에요. 己는 "자기", 勿은 "~하지 말라", 於는 "~에게"예요.',ex:'놀림받기 싫으면 친구도 놀리지 마. 기소불욕 물시어인.',src:'『논어』 「위령공」·「안연」 편',story:'제자 자공이 "평생 동안 실천할 만한 한마디가 있습니까?" 하고 묻자, 공자는 "그것은 서(恕, 남의 마음을 내 마음처럼 헤아림)일 것이다. 자기가 하고 싶지 않은 것을 남에게 하지 말라"고 대답했어요.'},
+{k:'이책인지심책기 이서기지심서인',m:'남을 꾸짖는 마음으로 자기를 꾸짖고, 자기를 용서하는 마음으로 남을 용서하라',c:[['이책인지심책기(남을 꾸짖는 마음으로 자기를 꾸짖고)','以 써 이|責 꾸짖을 책|人 사람 인|之 ~의 지|心 마음 심|責 꾸짖을 책|己 몸 기'],['이서기지심서인(자기를 용서하는 마음으로 남을 용서하라)','以 써 이|恕 용서할 서|己 몸 기|之 ~의 지|心 마음 심|恕 용서할 서|人 사람 인']],lit:'남을 꾸짖는 마음을 가지고 자기를 꾸짖고, 자기를 용서하는 마음을 가지고 남을 용서하라',easy:'남에게는 너그럽게, 나에게는 엄격하게 하라는 말이에요. 以는 "~을 가지고, ~으로"예요.',ex:'내 실수는 봐주면서 동생 실수에만 화내지 말자.',src:'『명심보감』 「존심」 편',story:'송나라의 범충선공(범순인)이 자녀들에게 타이른 말이에요. "어리석은 사람도 남을 꾸짖을 때는 밝고, 똑똑한 사람도 자기를 용서할 때는 어두워진다. 남을 꾸짖는 마음으로 자기를 꾸짖고, 자기를 용서하는 마음으로 남을 용서하라."'}
+];
+var KEY='hanmun.learn.pos', N=D.length, $=function(id){return document.getElementById(id)};
+function get(){try{return +localStorage.getItem(KEY)||0}catch(e){return 0}}
+var i=Math.min(Math.max(get(),0),N-1), listOpen=false;
+function chars(c){return c[1].split('|').map(function(s){var a=s.split(' ');return {h:a[0],eum:a.pop(),hun:a.slice(1).join(' ')}})}
+function hanja(d){return d.c.map(function(c){return chars(c).map(function(x){return x.h}).join('')})}
+function shuffle(a){for(var n=a.length-1;n>0;n--){var r=Math.random()*(n+1)|0,t=a[n];a[n]=a[r];a[r]=t}return a}
+function show(){
+  var d=D[i], hz=hanja(d), len=Math.max.apply(null,hz.map(function(s){return s.length}));
+  try{localStorage.setItem(KEY,i)}catch(e){}
+  $('num').textContent=(i+1)+'/'+N; $('bar').style.width=(i+1)/N*100+'%';
+  var h='<div class="card"><div class="big" style="font-size:'+(len<=2?72:len<=4?54:len<=6?40:34)+'px" lang="ko">'+hz.join('<br>')+'</div><h1>'+d.k+'</h1></div>';
+  h+='<div class="card"><h2>① 한 글자씩 (뜻과 음)</h2>'+d.c.map(function(c){
+    return '<div class="clause">'+(c[0]?'<div class="read">✂️ '+c[0]+'</div>':'')+'<div class="chars">'+chars(c).map(function(x){
+      return '<div class="ch"><span>'+x.h+'</span><small>'+x.hun+'<b>'+x.eum+'</b></small></div>'}).join('')+'</div></div>'}).join('')+'</div>';
+  h+='<div class="card"><h2>② 글자를 이어 붙이면 (직역)</h2><p>'+d.lit+'</p></div>';
+  h+='<div class="card"><h2>③ 실제 뜻</h2><p class="mean">'+d.m+'</p><p><span class="lb">쉬운 말로</span>'+d.easy+'</p><p><span class="lb">이렇게 써요</span>'+d.ex+'</p></div>';
+  h+='<div class="card"><h2>④ 유래와 이야기</h2><p>'+d.story+'</p><p class="src">📖 '+d.src+'</p></div>';
+  h+='<div class="card"><h2>✅ 뜻 확인: 「'+d.k+'」의 뜻은?</h2><div id="opts"></div><div id="fb"></div></div>';
+  $('view').innerHTML=h;
+  // 뜻이 비슷해 정답이 둘로 보일 수 있는 것은 같은 문항에 넣지 않는다
+  var near=['반성,반구저기,개과천선','불치하문,유불능즉당학 유부지즉당문','기소불욕 물시어인,이책인지심책기 이서기지심서인,역지사지'].filter(function(g){return g.split(',').indexOf(d.k)>=0}).join(',').split(',');
+  var others=shuffle(D.filter(function(x){return x!==d&&near.indexOf(x.k)<0})).slice(0,3);
+  shuffle(others.concat([d])).forEach(function(o){
+    var b=document.createElement('button'); b.className='opt'; b.textContent=o.m; b.dataset.ok=o===d?'1':'';
+    b.onclick=function(){
+      if($('fb').innerHTML)return;
+      [].forEach.call($('opts').children,function(x){if(x.dataset.ok)x.classList.add('ok')});
+      if(o!==d)b.classList.add('no');
+      $('fb').innerHTML='<div class="fb"><b>'+(o===d?'⭕ 맞았어요!':'❌ 아니에요. 정답은 「'+d.m+'」')+'</b><br>글자대로 풀면 "'+d.lit+'"'+(o===d?'':'<br>고른 뜻은 「'+o.k+'」의 뜻이에요.')+'</div>';
+    };
+    $('opts').appendChild(b);
+  });
+  $('prev').disabled=i===0; $('next').textContent=i===N-1?'처음부터 ↺':'다음 ▶';
+  window.scrollTo(0,0);
+}
+function toggle(open){
+  listOpen=open;
+  $('view').style.display=$('nav').style.display=open?'none':'';
+  $('list').style.display=open?'block':'none';
+  $('toggle').textContent=open?'✕ 닫기':'📚 목록';
+  if(open){
+    $('list').innerHTML='';
+    D.forEach(function(d,n){
+      var b=document.createElement('button'); if(n===i)b.className='cur';
+      b.innerHTML='<em>'+(n+1)+'</em><span><b>'+d.k+'</b><small>'+hanja(d).join(' ')+'</small></span>';
+      b.onclick=function(){i=n;toggle(false);show()};
+      $('list').appendChild(b);
+    });
+  }
+  window.scrollTo(0,0);
+}
+$('toggle').onclick=function(){toggle(!listOpen)};
+$('prev').onclick=function(){if(i>0){i--;show()}};
+$('next').onclick=function(){i=(i+1)%N;show()};
+show();
+</script>
+</body>
+</html>
