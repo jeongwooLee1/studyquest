@@ -106,3 +106,16 @@ svg.coord .ptl { fill: var(--ink); font-size: 14px; font-weight: 700; font-famil
 .spin { width: 30px; height: 30px; border: 3px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: sp .8s linear infinite; margin: 0 auto; }
 @keyframes sp { to { transform: rotate(360deg); } }
 @media print { .noprint { display: none !important; } body { background: #fff; } .card { box-shadow: none; break-inside: avoid; } }
+
+/* 단답·서술형 */
+.txt { display: block; width: 100%; border: 2px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink); padding: 12px 14px; font: inherit; font-size: 18px; }
+.txt:focus { outline: none; border-color: var(--sel); background: var(--card); }
+textarea.txt { min-height: 140px; resize: vertical; line-height: 1.6; }
+.written { margin-top: 8px; font-size: 15px; line-height: 1.7; }
+.written em { font-style: normal; font-weight: 800; color: var(--muted); margin-right: 6px; }
+.written .model { margin-top: 4px; color: var(--pass); font-weight: 700; }
+.written .kw { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.written .kw span { border-radius: 999px; padding: 1px 9px; font-size: 13px; font-weight: 800; }
+.written .kw .ok { background: var(--pass-soft); color: var(--pass); }
+.written .kw .no { background: var(--focus-soft); color: var(--focus); }
+.written .kwnote { font-size: 12px; color: var(--muted); }

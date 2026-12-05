@@ -134,7 +134,9 @@
       var s = '<div class="q" data-k="' + k + '"><div class="qh"><span class="res ' + k + '">' + p.no + '번 ' + label + '</span><span>' + LT.esc(areaMeta[q.area].group + ' · ' + areaMeta[q.area].name) + '</span>' +
         (p.sec ? '<span>' + LT.mmss(p.sec) + '</span>' : '') + '</div><div class="qt">' + LT.md(q.text) + '</div>' + LT.figure(q.fig);
       var given = p.given;
-      if (q.type === 'choice') {
+      if (q.type === 'text' || q.type === 'essay') {
+        s += LT.written({ type: q.type, given: given, answer: q.answer, dk: p.dk, found: p.found, missing: p.missing }, '아이 답');
+      } else if (q.type === 'choice') {
         s += '<ul class="opts">' + q.options.map(function (o, i) {
           var cls = i + 1 === q.answer ? 'k' : i + 1 === given ? 'g' : '';
           return '<li class="' + cls + '">' + LT.CIRC[i] + ' ' + LT.md(o) + (i + 1 === q.answer ? ' ✓' : '') + (i + 1 === given && i + 1 !== q.answer ? ' ← 아이 답' : '') + '</li>';
@@ -153,7 +155,8 @@
       return s + '</div>';
     }
     function drawQ(f) {
-      var list = res.perQ.filter(function (p) { return f === 'all' || !p.correct; });
+      // 서술형은 낱말 확인으로 맞음이 되어도 아빠가 문장을 볼 수 있게 같이 보여 준다
+      var list = res.perQ.filter(function (p) { return f === 'all' || !p.correct || (qById[p.id] || {}).type === 'essay'; });
       document.getElementById('qlist').innerHTML = list.length ? list.map(qHtml).join('') : '<p class="sub">모두 맞혔어요! 🎉</p>';
     }
     drawQ('wrong');
