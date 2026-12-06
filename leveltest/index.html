@@ -31,6 +31,21 @@
   .opt { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; border: 1.5px solid var(--line); background: var(--card); border-radius: 14px; padding: 13px 14px; min-height: 54px; font-size: 17px; }
   .opt .c { flex: none; font-size: 20px; color: var(--muted); width: 22px; text-align: center; }
   .opt.on { border-color: var(--sel); background: var(--sel-soft); }
+  .opt.ok { border-color: var(--pass); background: var(--pass-soft); }
+  .opt.ok .c { color: var(--pass); font-weight: 800; }
+  .opt.bad { border-color: var(--focus); background: var(--focus-soft); }
+  .opt.bad .c { color: var(--focus); font-weight: 800; }
+  .opt:disabled, .dkbtn:disabled { cursor: default; }
+  .fb { margin-top: 16px; border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 14px 12px; background: var(--card); }
+  .fb.good { border-color: var(--pass); } .fb.miss { border-color: var(--focus); } .fb.dk { border-color: var(--weak); }
+  .fb h3 { margin: 0 0 8px; font-size: 18px; }
+  .fb .ans { margin: 0 0 8px; font-weight: 700; }
+  .fb ul { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.5; }
+  .fb li { padding: 7px 10px; border-radius: 10px; background: var(--bg); }
+  .fb li.k { background: var(--pass-soft); } .fb li.g { background: var(--focus-soft); }
+  .fb li em { font-style: normal; font-weight: 800; margin-left: 4px; }
+  .fb .ex { margin-top: 8px; font-size: 15px; line-height: 1.6; }
+  .fb .memo { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: var(--brand-soft); color: var(--ink); font-weight: 700; font-size: 15px; }
   .opt.on .c { color: var(--sel); font-weight: 800; }
   .ans { margin-top: 18px; }
   .boxes { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; font-size: 20px; }
@@ -154,7 +169,7 @@
   }
   var $ = function (id) { return document.getElementById(id); };
   var S = { meta: null, qs: [], answers: {}, qtimes: {}, tabLeaves: 0, cur: 0, attemptId: null, kidToken: null, deadline: 0, offset: 0,
-            active: 0, shownAt: 0, dirty: false, submitting: false, warned: {}, done: false };
+            active: 0, shownAt: 0, dirty: false, submitting: false, warned: {}, done: false, fb: {}, revealing: false };
 
   function show(id) { ['loading', 'intro', 'test', 'done'].forEach(function (s) { $(s).classList.toggle('hidden', s !== id); }); window.scrollTo(0, 0); }
   function toast(msg, ms) {
@@ -221,6 +236,7 @@
 
   function renderQ() {
     var q = S.qs[S.cur], n = S.qs.length, a = S.answers[q.id] || {};
+    var locked = !!(S.meta.instant && a.r), fb = locked ? S.fb[q.id] : null;
     var done = S.qs.filter(answered).length;
     $('prog-n').innerHTML = (S.cur + 1) + ' <small>/ ' + n + '</small>';
     $('pbar').style.width = (done / n * 100) + '%';
@@ -229,13 +245,14 @@
     h += LT.figure(q.fig);
     if (q.type === 'choice') {
       h += '<div class="opts">' + q.options.map(function (o, i) {
-        return '<button class="opt' + (a.v === i + 1 ? ' on' : '') + '" data-opt="' + (i + 1) + '"><span class="c">' + LT.CIRC[i] + '</span><span>' + LT.md(o) + '</span></button>';
+        var oc = fb ? (fb.answer === i + 1 ? ' ok' : a.v === i + 1 ? ' bad' : '') : (a.v === i + 1 ? ' on' : '');
+        return '<button class="opt' + oc + '"' + (locked ? ' disabled' : '') + ' data-opt="' + (i + 1) + '"><span class="c">' + LT.CIRC[i] + '</span><span>' + LT.md(o) + '</span></button>';
       }).join('') + '</div>';
     } else if (q.type === 'text' || q.type === 'essay') {
       h += '<div class="ans">' + (q.type === 'essay'
-        ? '<textarea class="txt" data-txt maxlength="600" placeholder="문장으로 써요">' + LT.esc(a.v || '') + '</textarea>'
-        : '<input class="txt" data-txt maxlength="40" autocomplete="off" placeholder="답을 써요" value="' + LT.esc(a.v || '') + '">') +
-        '<div class="hint">' + (q.type === 'essay' ? '쓴 답은 기록에 남아요. 제출하면 모범답안을 보여 줘요.' : '낱말로 짧게 써요') + '</div></div>';
+        ? '<textarea class="txt" data-txt maxlength="600"' + (locked ? ' readonly' : '') + ' placeholder="문장으로 써요">' + LT.esc(a.v || '') + '</textarea>'
+        : '<input class="txt" data-txt maxlength="40"' + (locked ? ' readonly' : '') + ' autocomplete="off" placeholder="답을 써요" value="' + LT.esc(a.v || '') + '">') +
+        '<div class="hint">' + (q.type === 'essay' ? (S.meta.instant ? '쓰고 「정답 확인」을 누르면 바로 모범답안을 보여 줘요.' : '쓴 답은 기록에 남아요. 제출하면 모범답안을 보여 줘요.') : '낱말로 짧게 써요') + '</div></div>';
     } else {
       var vals = q.type === 'nums' ? (Array.isArray(a.v) ? a.v : []) : [a.v || ''];
       var labels = q.type === 'nums' ? q.labels : [''];
@@ -261,11 +278,56 @@
       }).join('') + '</div>';
       h += '<div class="hint">분수는 3/4 처럼 써요 · 대분수는 가분수로 (1과 2/3 → 5/3) · − 는 부호를 바꿔요</div>';
     }
-    h += '<div class="dk"><button class="dkbtn' + (a.dk ? ' on' : '') + '" data-dk="1">' + (a.dk ? '🤔 잘 모르겠어요 (선택됨)' : '🤔 잘 모르겠어요') + '</button></div>';
+    h += '<div class="dk"><button class="dkbtn' + (a.dk ? ' on' : '') + '"' + (locked ? ' disabled' : '') + ' data-dk="1">' + (a.dk ? '🤔 잘 모르겠어요 (선택됨)' : '🤔 잘 모르겠어요') + '</button></div>';
+    if (locked) h += fb ? fbHtml(q, fb, a) : '<div class="fb"><div class="center"><div class="spin"></div></div></div>';
     $('qwrap').innerHTML = h;
     $('prev-btn').disabled = S.cur === 0;
     var last = S.cur === n - 1;
-    $('next-btn').textContent = last ? '제출하기 ✓' : '다음 ▶';
+    $('next-btn').textContent = S.meta.instant && !locked ? '정답 확인 ✓' : last ? '제출하기 ✓' : '다음 ▶';
+    if (locked && !fb) loadFb(q);
+  }
+
+  // ── 즉시 해설(instant) ──
+  function fbHtml(q, f, a) {
+    var h = '<div class="fb ' + (f.correct ? 'good' : f.dk ? 'dk' : 'miss') + '" id="fb">';
+    h += '<h3>' + (f.correct ? (q.type === 'essay' ? '✅ 낱말을 잘 썼어요!' : '✅ 정답이에요!') : f.dk ? '🤔 모르겠어요 — 해설로 익혀요' : q.type === 'essay' ? '✏️ 빠진 낱말이 있어요' : '❌ 아쉬워요') + '</h3>';
+    if (q.type === 'choice') {
+      h += '<p class="ans">정답: ' + LT.CIRC[f.answer - 1] + ' ' + LT.md(q.options[f.answer - 1]) + '</p><ul>' + q.options.map(function (o, i) {
+        var n = i + 1, cls = n === f.answer ? 'k' : n === f.given ? 'g' : '';
+        return '<li class="' + cls + '">' + LT.CIRC[i] + ' ' + LT.md(o) + (n === f.answer ? ' <em>✓ 정답</em>' : n === f.given ? ' <em>← 내 답</em>' : '') +
+          (f.why && f.why[i] ? '<br>' + LT.md(f.why[i]) : '') + '</li>';
+      }).join('') + '</ul>';
+    } else {
+      h += LT.written({ type: q.type, given: f.given, answer: f.answer, dk: f.dk, found: f.found, missing: f.missing, labels: q.labels, unit: q.unit });
+    }
+    if (f.trap) h += '<div class="rvt">🔍 ' + LT.esc(f.trap) + '</div>';
+    if (f.explain) h += '<div class="ex"><b>해설</b> ' + LT.md(f.explain) + '</div>';
+    if (f.memo) h += '<div class="memo">📌 핵심 외울 말 — ' + LT.md(f.memo) + '</div>';
+    return h + '</div>';
+  }
+  function loadFb(q) {
+    if (S.fbLoading === q.id) return;
+    S.fbLoading = q.id;
+    var a = S.answers[q.id] || {};
+    LT.api('reveal', { attemptId: S.attemptId, kidToken: S.kidToken, qid: q.id, v: a.v, dk: !!a.dk }).then(function (j) {
+      S.fb[q.id] = j; S.fbLoading = null; if (S.qs[S.cur] && S.qs[S.cur].id === q.id) renderQ();
+    }).catch(function (e) { S.fbLoading = null; toast(e.message || '해설을 불러오지 못했어요'); });
+  }
+  function reveal() {
+    var q = S.qs[S.cur], a = S.answers[q.id];
+    if (!a || !answered(q)) { toast(q.type === 'choice' ? '답을 고르거나 「잘 모르겠어요」를 눌러요' : '답을 쓰거나 「잘 모르겠어요」를 눌러요'); return; }
+    if (S.revealing) return;
+    S.revealing = true; tickQuestionTime();
+    LT.api('reveal', { attemptId: S.attemptId, kidToken: S.kidToken, qid: q.id, v: a.v, dk: !!a.dk, sec: Math.round(S.qtimes[q.id] || 0) }).then(function (j) {
+      S.revealing = false; S.fb[q.id] = j;
+      S.answers[q.id] = a.dk ? { dk: true, r: 1 } : { v: j.given, r: 1 };
+      saveLocal(); renderQ();
+      var el = $('fb'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }).catch(function (e) { S.revealing = false; toast(e.message || '확인하지 못했어요. 다시 눌러 주세요'); });
+  }
+  function nextOrReveal() {
+    var q = S.qs[S.cur];
+    if (S.meta.instant && !(S.answers[q.id] && S.answers[q.id].r)) reveal(); else go(S.cur + 1);
   }
 
   function setVal(q, v) {
@@ -283,6 +345,7 @@
   }
   function key(k) {
     var q = S.qs[S.cur]; if (!q || q.type === 'choice' || q.type === 'text' || q.type === 'essay') return;
+    if (S.meta.instant && S.answers[q.id] && S.answers[q.id].r) return;
     var v = curVal(q);
     if (k === '⌫') v = v.slice(0, -1);
     else if (k === 'C') v = '';
@@ -305,6 +368,7 @@
   $('qwrap').addEventListener('click', function (e) {
     var b = e.target.closest('button, .box'); if (!b) return;
     var q = S.qs[S.cur];
+    if (S.meta.instant && S.answers[q.id] && S.answers[q.id].r) return;
     if (b.dataset.opt) { var o = Number(b.dataset.opt); if (fastPick(q, o)) return; if (S.answers[q.id] && S.answers[q.id].v === o) delete S.answers[q.id]; else S.answers[q.id] = { v: o }; markDirty(); renderQ(); }
     else if (b.dataset.key) key(b.dataset.key);
     else if (b.dataset.box) { activeBox = Number(b.dataset.box); renderQ(); }
@@ -314,6 +378,7 @@
   $('qwrap').addEventListener('input', function (e) {
     if (!e.target.hasAttribute('data-txt')) return;
     var q = S.qs[S.cur], v = e.target.value;
+    if (S.meta.instant && S.answers[q.id] && S.answers[q.id].r) return;
     if (v.trim()) S.answers[q.id] = { v: v }; else delete S.answers[q.id];
     var dk = $('qwrap').querySelector('[data-dk]'); dk.classList.remove('on'); dk.textContent = '🤔 잘 모르겠어요';
     markDirty();
@@ -322,12 +387,15 @@
     if ($('test').classList.contains('hidden') || $('modal-root').firstChild) return;
     if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
     var q = S.qs[S.cur];
+    var lk = S.meta.instant && S.answers[q.id] && S.answers[q.id].r;
+    if (lk && /^[0-9./-]$|^Backspace$/.test(e.key)) return;
     if (/^[0-9]$/.test(e.key) && q.type === 'choice') { var n = Number(e.key); if (n >= 1 && n <= q.options.length && !fastPick(q, n)) { S.answers[q.id] = { v: n }; markDirty(); renderQ(); } return; }
     if (/^[0-9./]$/.test(e.key)) { key(e.key); e.preventDefault(); }
     else if (e.key === '-') { key('−'); e.preventDefault(); }
     else if (e.key === 'Backspace') { key('⌫'); e.preventDefault(); }
     else if (e.key === 'Tab' && q.type === 'nums') { activeBox = (activeBox + 1) % q.labels.length; renderQ(); e.preventDefault(); }
-    else if (e.key === 'Enter' || e.key === 'ArrowRight') go(S.cur + 1);
+    else if (e.key === 'Enter') nextOrReveal();
+    else if (e.key === 'ArrowRight') go(S.cur + 1);
     else if (e.key === 'ArrowLeft') go(S.cur - 1);
   });
 
@@ -337,7 +405,7 @@
     tickQuestionTime(); S.cur = i; activeBox = 0; saveLocal(); renderQ(); window.scrollTo(0, 0);
   }
   $('prev-btn').onclick = function () { go(S.cur - 1); };
-  $('next-btn').onclick = function () { go(S.cur + 1); };
+  $('next-btn').onclick = nextOrReveal;
 
   $('grid-btn').onclick = function () {
     var groupOf = function (q) { var a = S.meta.areas.find(function (x) { return x.id === q.area; }); return a ? a.group : ''; };
@@ -457,7 +525,7 @@
           return '<li class="' + cls + '">' + LT.CIRC[i] + ' ' + LT.md(o) + (n === p.answer ? ' ✓ 정답' : n === p.given ? ' ← 내 답' : '') + '</li>';
         }).join('') + '</ul>') +
         (p.trap ? '<div class="rvt">🔍 ' + LT.esc(p.trap) + '</div>' : '') +
-        (p.explain ? '<div class="rve"><b>풀이</b> ' + LT.md(p.explain) + '</div>' : '') + '</div>';
+        (p.explain ? '<div class="rve"><b>풀이</b> ' + LT.md(p.explain) + '</div>' : '') + (p.memo ? '<div class="rve">📌 ' + LT.md(p.memo) + '</div>' : '') + '</div>';
     });
     return h + (wrong ? '' : '<p class="sub">모두 맞혔어요! 🎉</p>') + '</div>';
   }
@@ -486,6 +554,7 @@
     if (n) { $('who').textContent = '👋 ' + LT.nick(n) + ' 학생'; $('who').classList.remove('hidden'); $('name-field').classList.add('hidden'); $('name').value = n; }
     else { var last = LT.store('lt.name'); if (last) $('name').value = last; }
     if (FROM_HUB) { $('hub-back').href = HUB_URL; $('hub-back').classList.remove('hidden'); }
+    if (meta.instant) { var li = document.createElement('li'); li.innerHTML = '한 문제를 풀고 <b>「정답 확인」</b>을 누르면 바로 정답과 해설이 나와요. 확인한 문제는 답을 고칠 수 없어요.'; document.querySelector('#intro .rules').appendChild(li); }
     if (meta.practice) $('start-btn').textContent = '문제 풀기 시작';
     show('intro');
     $('start-btn').onclick = function () {

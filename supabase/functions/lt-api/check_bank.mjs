@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 import { readdirSync } from 'node:fs';
 const d = dirname(fileURLToPath(import.meta.url)) + '/';
-const names = ['math_m1','rec_e56','math_e4','rec_units','e4_sets','geo_e','eng_diag','eng_gram','eng_voc','eng_m1_mw','eng_m1_ph','eng_sq_check','math_eqw','math_m2','kor_diag','sci_gas','sci_force','sci_gas_unit','sci_final','sci_naesin','kor_m1_grammar','kor_e4_read','kor_m1_lit','kor_m1_read','geo_sets','kor_m1_vocab5'];
-const skip = ['sci_common', 'sci_naesin_fig'];
+const names = ['math_m1','rec_e56','math_e4','rec_units','e4_sets','geo_e','eng_diag','eng_gram','eng_voc','eng_m1_mw','eng_m1_ph','eng_sq_check','math_eqw','math_m2','kor_diag','sci_gas','sci_force','sci_gas_unit','sci_final','sci_naesin','sci_kimal','kor_m1_grammar','kor_e4_read','kor_m1_lit','kor_m1_read','geo_sets','kor_m1_vocab5'];
+const skip = ['sci_common', 'sci_naesin_fig', 'sci_kimal_fig'];
 const missing = readdirSync(d + 'tests').map((f) => f.replace(/\.ts$/, '')).filter((f) => !names.includes(f) && !skip.includes(f));
 if (missing.length) { console.log('실패: names 목록에 없는 tests 파일 ' + missing.join(',') + ' — 위 names 에 추가하세요'); process.exit(1); }
 const tests = {};
@@ -28,6 +28,8 @@ for (const t of Object.values(tests)) for (const q of t.questions) {
     : type === 'essay' ? !!q.answer && Array.isArray(q.keys) && q.keys.length >= (q.need ?? 1) && gradeOne(q, { v: q.answer }).correct // 모범답안은 스스로 낱말 확인을 통과해야 한다
     : false;
   if (!ok) errs.push(`문항 ${t.id}/${q.id}: 보기·정답 이상 (${type})`);
+  if (q.why && (!Array.isArray(q.why) || q.why.length !== q.options.length)) errs.push(`문항 ${t.id}/${q.id}: 보기별 풀이(why) 개수가 보기와 다름`);
+  if (t.instant && !(t.practice && q.explain && q.memo)) errs.push(`즉시 해설 문제지 ${t.id}/${q.id}: practice·explain·memo 필요`);
   const p = seen[q.id]; if (p && sig(p.q) !== sig(q)) overlap++; if (!p) seen[q.id] = { t: t.id, q };
 }
 for (const [ts, map] of VARIANT_SOURCES) {

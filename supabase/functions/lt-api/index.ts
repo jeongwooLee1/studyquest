@@ -40,7 +40,7 @@ import { ENG_M1_PH } from './tests/eng_m1_ph.ts';
 import { ENG_SQ_SETS } from './tests/eng_sq_check.ts';
 import { MATH_EQW_SETS } from './tests/math_eqw.ts';
 import { MATH_M2_SETS } from './tests/math_m2.ts';
-import { grade } from './grade.ts';
+import { grade, gradeOne, essayCheck } from './grade.ts';
 import { makeTwin, hasTwin, makeRng } from './twins.ts';
 import { usesVariants, variantsOf } from './variants.ts';
 import { KOR_M1_DIAG, KOR_E4_DIAG } from './tests/kor_diag.ts';
@@ -49,6 +49,7 @@ import { SCI_FORCE_SETS } from './tests/sci_force.ts';
 import { SCI_GAS_UNIT } from './tests/sci_gas_unit.ts';
 import { SCI_FINAL_SETS } from './tests/sci_final.ts';
 import { SCI_NAESIN_SETS } from './tests/sci_naesin.ts';
+import { SCI_KIMAL_SETS } from './tests/sci_kimal.ts';
 import { KOR_M1_GRAMMAR } from './tests/kor_m1_grammar.ts';
 import { KOR_E4_READ } from './tests/kor_e4_read.ts';
 import { KOR_M1_LIT } from './tests/kor_m1_lit.ts';
@@ -60,7 +61,7 @@ import { attemptCoach, dailyCoach, PLAN, SQ_USER, sqSummary } from './coach.ts';
 import { handleWork } from './work.ts';
 import { chatCounts, handleChat } from './chat.ts';
 
-const TESTS: Record<string, any> = Object.fromEntries([MATH_M1, MATH_E4, GEO_E, REC_1, REC_2, REC_3, REC_4, ...UNIT_SETS, ...E4_SETS, ...ENG_DIAG, ...ENG_GRAM_SETS, KOR_M1_DIAG, KOR_E4_DIAG, ...SCI_GAS_SETS, SCI_GAS_UNIT, ...SCI_FORCE_SETS, ...SCI_FINAL_SETS, ...SCI_NAESIN_SETS, KOR_M1_GRAMMAR, KOR_E4_READ, KOR_M1_LIT, KOR_M1_READ, ...GEO_SETS, ...MATH_EQW_SETS, ...MATH_M2_SETS, ...ENG_VOC_SETS, ENG_M1_MW, ENG_M1_PH, ...ENG_SQ_SETS, ...KOR_V5_SETS].map((t) => [t.id, t]));
+const TESTS: Record<string, any> = Object.fromEntries([MATH_M1, MATH_E4, GEO_E, REC_1, REC_2, REC_3, REC_4, ...UNIT_SETS, ...E4_SETS, ...ENG_DIAG, ...ENG_GRAM_SETS, KOR_M1_DIAG, KOR_E4_DIAG, ...SCI_GAS_SETS, SCI_GAS_UNIT, ...SCI_FORCE_SETS, ...SCI_FINAL_SETS, ...SCI_NAESIN_SETS, ...SCI_KIMAL_SETS, KOR_M1_GRAMMAR, KOR_E4_READ, KOR_M1_LIT, KOR_M1_READ, ...GEO_SETS, ...MATH_EQW_SETS, ...MATH_M2_SETS, ...ENG_VOC_SETS, ENG_M1_MW, ENG_M1_PH, ...ENG_SQ_SETS, ...KOR_V5_SETS].map((t) => [t.id, t]));
 const SITE = 'https://study.blissme.ai/leveltest/';
 const GRACE_MS = 2 * 60 * 1000; // 마감 후 네트워크 지연 허용
 
@@ -143,7 +144,7 @@ function twinOf(testId: string, src: any, sd: number, used: string[] = []) {
   return { id: `${src.id}~v${k}-${sd.toString(36)}`, src: src.id, area: src.area, type: 'choice', text: v.text, fig: v.fig, options: idx.map((i: number) => v.options[i]),
     answer: pos(v.answer), traps: (v.traps || []).map((t: any) => ({ ...t, a: pos(t.a) })), explain: v.explain || '', fastSec: v.fastSec ?? src.fastSec };
 }
-const publicQ = (q: any) => { const { answer: _a, traps: _t, explain: _e, accept: _c, keys: _k, need: _n, ...rest } = q; return rest; };
+const publicQ = (q: any) => { const { answer: _a, traps: _t, explain: _e, accept: _c, keys: _k, need: _n, why: _w, memo: _m, ...rest } = q; return rest; };
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, authorization, apikey', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, 'content-type': 'application/json' } });
@@ -154,14 +155,14 @@ const randTok = () => [...crypto.getRandomValues(new Uint8Array(18))].map((b) =>
 const escH = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const publicQuestions = (test: any) => test.questions.map(publicQ); // 정답·함정·풀이·채점 낱말은 제출 전엔 내려보내지 않음
-const testMeta = (test: any) => ({ id: test.id, title: test.title, subtitle: test.subtitle, minutes: test.minutes, count: test.questions.length, practice: !!test.practice, passMsg: test.passMsg || '',
+const testMeta = (test: any) => ({ id: test.id, title: test.title, subtitle: test.subtitle, minutes: test.minutes, count: test.questions.length, practice: !!test.practice, instant: !!test.instant, passMsg: test.passMsg || '',
   areas: test.areas.map((a: any) => ({ id: a.id, group: a.group, name: a.name, unit: a.unit, why: a.why, study: a.study })) });
 // 아이에게 보여주는 결과. 레벨테스트는 정답·풀이 없음(재시험 대비), 복습 문제지(practice)는 문항별 정답·풀이까지
 const kidResult = (res: any, test: any) => ({ score: res.score, total: res.total, pct: res.pct, overall: res.overall,
   areas: res.areas.map((a: any) => ({ id: a.id, group: a.group, name: a.name, correct: a.correct, total: a.total, level: a.level })),
   review: test.practice ? res.perQ.map((p: any) => {
     const q = test.questions.find((x: any) => x.id === p.id);
-    return { no: p.no, type: q.type, text: q.text, fig: q.fig, options: q.options, labels: q.labels, unit: q.unit, found: p.found, missing: p.missing, given: p.given, answer: q.answer, correct: p.correct, dk: p.dk, trap: p.trap, explain: q.explain };
+    return { no: p.no, type: q.type, text: q.text, fig: q.fig, options: q.options, labels: q.labels, unit: q.unit, found: p.found, missing: p.missing, given: p.given, answer: q.answer, correct: p.correct, dk: p.dk, trap: p.trap, explain: q.explain, why: q.why, memo: q.memo };
   }) : undefined });
 const sha256 = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
@@ -282,6 +283,19 @@ function cleanTimes(test: any, qtimes: any) {
   return out;
 }
 
+// 즉시 해설 문제지: 이미 정답을 보여 준(r) 문항의 답은 그 뒤 저장·제출로 바뀌지 않는다
+function lockRevealed(test: any, row: any, answers: Record<string, any>) {
+  if (!test.instant) return answers;
+  const out = { ...answers };
+  for (const [id, a] of Object.entries(row.answers || {})) if ((a as any)?.r) out[id] = a;
+  return out;
+}
+// reveal 응답: 채점 + 정답·보기별 풀이·핵심 외울 말 (서술형·단답은 낱말 확인 결과와 모범답안)
+function revealOf(q: any, a: any) {
+  const r = gradeOne(q, a), e = q.type === 'essay' && !r.dk && !r.blank ? essayCheck(q, a.v) : null;
+  return { correct: r.correct, dk: r.dk, given: r.dk ? null : a.v, type: q.type, answer: q.answer, options: q.options, why: q.why, explain: q.explain || '', memo: q.memo || '', trap: r.trap, ...(e ? { found: e.found, missing: e.missing } : {}) };
+}
+
 async function loadKid(sb: any, attemptId: unknown, kidToken: unknown) {
   if (!attemptId || !kidToken || !/^[0-9a-f-]{36}$/.test(String(attemptId))) return null;
   const { data: row } = await sb.from('lt_attempts').select('*').eq('id', String(attemptId)).maybeSingle();
@@ -389,6 +403,28 @@ Deno.serve(async (req) => {
         mastery: masteryList(baseOf(row.test_id), m), next: next ? publicQ(next) : null, left: questions.filter((x: any) => !answers[x.id]).length });
     }
 
+    // 즉시 해설 문제지(instant): 한 문제를 풀고 「정답 확인」 → 그 자리에서 정답·보기별 풀이·핵심 외울 말. 답은 잠겨 다시 못 고친다(r 표시). 새로고침 뒤 다시 불러도 같은 답으로 돌려준다
+    if (action === 'reveal') {
+      const row = await loadKid(sb, body.attemptId, body.kidToken);
+      if (!row) return json({ error: '응시 기록을 찾을 수 없어요' }, 404);
+      const test = testOf(row);
+      if (!test.instant || row.questions) return json({ error: '이 문제지는 바로 해설을 지원하지 않아요' }, 400);
+      if (row.status !== 'in_progress') return json({ error: '이미 끝난 시험이에요' }, 409);
+      const q = test.questions.find((x: any) => x.id === String(body.qid || ''));
+      if (!q) return json({ error: '문제를 찾을 수 없어요' }, 404);
+      const prev = (row.answers || {})[q.id];
+      let a = prev && prev.r ? prev : null;
+      if (!a) {
+        const clean = body.dk ? { dk: true } : cleanAnswers(test, { [q.id]: { v: body.v } })[q.id];
+        if (!clean) return json({ error: '답을 먼저 골라 주세요' }, 400);
+        a = { ...clean, r: 1 };
+        const answers = { ...(row.answers || {}), [q.id]: a };
+        const qtimes = { ...(row.qtimes || {}) }; if (Number(body.sec) > 0 && !qtimes[q.id]) qtimes[q.id] = Math.min(Math.round(Number(body.sec)), test.minutes * 60);
+        await sb.from('lt_attempts').update({ answers, qtimes, saved_at: new Date().toISOString() }).eq('id', row.id).eq('status', 'in_progress');
+      }
+      return json(revealOf(q, a));
+    }
+
     // 문제지 응시 중 너무 빨리 찍음 → 횟수 기록, 아빠에게 알림
     if (action === 'fast') {
       const row = await loadKid(sb, body.attemptId, body.kidToken);
@@ -432,7 +468,7 @@ Deno.serve(async (req) => {
       const test = testOf(row);
       const late = now > new Date(row.deadline_at).getTime() + GRACE_MS;
       if (row.status === 'in_progress' && action !== 'resume' && !late) {
-        const answers = row.questions ? (row.answers || {}) : cleanAnswers(test, body.answers), qtimes = row.questions ? (row.qtimes || {}) : cleanTimes(test, body.qtimes);
+        const answers = row.questions ? (row.answers || {}) : lockRevealed(test, row, cleanAnswers(test, body.answers)), qtimes = row.questions ? (row.qtimes || {}) : cleanTimes(test, body.qtimes);
         const tabLeaves = Math.max(row.tab_leaves || 0, Math.min(Number(body.tabLeaves) || 0, 999));
         if (action === 'save') {
           await sb.from('lt_attempts').update({ answers, qtimes, tab_leaves: tabLeaves, saved_at: new Date().toISOString() }).eq('id', row.id).eq('status', 'in_progress');
