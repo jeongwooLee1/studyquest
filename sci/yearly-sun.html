@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>태양의 연주 운동 (3D)</title>
+<style>
+  :root{--bg:#070b18;--panel:#111a2e;--line:#26355a;--txt:#e8eefc;--dim:#9fb0d4;}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    -webkit-user-select:none;user-select:none;overflow:hidden}
+  body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+  header{padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+  h1{font-size:17px;margin:2px 0 6px}
+  .bar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px}
+  .grp{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+  button{font:inherit;font-size:14px;color:var(--txt);background:#1d2a48;border:1px solid #33497a;
+    border-radius:8px;padding:6px 11px;cursor:pointer;touch-action:manipulation}
+  button.on{background:#3b5bdb;border-color:#5c7cfa}
+  input[type=range]{width:240px}
+  #dateTxt{font-weight:700;min-width:84px;display:inline-block}
+  main{flex:1;display:flex;min-height:0}
+  .view{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden}
+  .stage{position:absolute;inset:0;overflow:hidden}
+  .stage canvas{display:block;touch-action:none}
+  .cap{position:absolute;left:8px;top:6px;font-size:15px;font-weight:700;pointer-events:none;
+    background:rgba(7,11,24,.7);padding:3px 8px;border-radius:6px;z-index:2}
+  .hud{position:absolute;left:8px;top:36px;font-size:14px;line-height:1.5;pointer-events:none;
+    background:rgba(7,11,24,.78);padding:5px 9px;border-radius:6px;max-width:min(70%,520px);z-index:2}
+  .hud b{color:#ffd34d}
+  .lbl{font-size:12px;color:#c9d6ff;white-space:nowrap;pointer-events:none;text-shadow:0 0 3px #000,0 0 3px #000}
+  .lbl.zd{font-weight:800;font-size:13px;color:#fff}
+  .lbl.zd.cur{color:#ffe27a;font-size:15px}
+  .lbl.mo{font-size:11px;color:#8fd0ff}
+  .lbl.mo.cur{color:#ffe27a;font-weight:800}
+  .lbl.pl{font-weight:700;font-size:14px;color:#fff}
+  .lbl.dir{font-size:15px;font-weight:800;color:#bfe6b0}
+  .lbl.dir.w{color:#ffb070}
+  #sky{background:#0a1226;border-top:1px solid var(--line);padding:4px 8px 4px;flex:none}
+  #sky .t{font-size:13px;font-weight:700;margin:0 0 2px;color:#cfe0ff}
+  #skyC{display:block;width:100%;height:112px}
+  #skyCap{font-size:12.5px;color:var(--dim);line-height:1.4;margin-top:2px}
+  #skyCap b{color:#ffd34d}
+  footer{background:var(--panel);border-top:1px solid var(--line);padding:6px 12px;font-size:14px;line-height:1.5}
+  footer b{color:#ffd34d}
+  footer .ana{color:#bfe6b0}
+  #gear{display:none}
+  @media (max-width:600px){
+    header{padding:4px 6px} h1{display:none}
+    .bar{gap:4px 6px;font-size:12px} .grp{gap:3px}
+    button{font-size:12px;padding:4px 7px;border-radius:6px}
+    input[type=range]{width:150px}
+    #dateTxt{min-width:70px}
+    .cap{font-size:12px;padding:2px 6px} .hud{font-size:11.5px;padding:3px 6px;max-width:94%;top:30px}
+    .lbl{font-size:10px} .lbl.zd{font-size:10px} .lbl.zd.cur{font-size:11px} .lbl.mo{font-size:9px} .lbl.dir{font-size:12px}
+    #skyC{height:104px} #skyCap{font-size:11.5px}
+    footer{display:none;font-size:12px;line-height:1.4;padding:4px 8px;max-height:36vh;overflow:auto}
+    body.info footer{display:block}
+  }
+  #err{display:none;position:fixed;inset:30% 10% auto;background:#400;padding:16px;border-radius:8px;z-index:9}
+  .appbtn{display:inline-flex;align-items:center;padding:5px 10px;border-radius:8px;background:#1f2a44;border:1px solid #3a4a6e;color:#e8ecf4;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}
+  header{padding-top:max(6px,env(safe-area-inset-top))}
+  html,body{overflow:hidden;overscroll-behavior:none} body{position:fixed;inset:0;width:100%}
+  header{flex:0 0 auto;max-height:60vh;max-height:60dvh;overflow-y:auto}
+  #sky{padding-bottom:max(4px,env(safe-area-inset-bottom))}
+  footer{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+  .mbtns button{padding-left:6px;padding-right:6px;min-width:34px}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<header>
+  <h1>태양의 연주 운동 — 왜 태양은 별자리 사이를 서→동으로 갈까?</h1>
+  <div class="bar">
+    <div class="grp"><a class="appbtn" href="/" target="_top">🏠 앱</a> <a class="appbtn" href="index.html">📚 목록</a>
+      <button id="play">▶ 재생</button><button id="infoBtn">ⓘ 설명</button></div>
+    <div class="grp">날짜 <input id="day" type="range" min="1" max="365" step="1" value="15"> <span id="dateTxt"></span></div>
+    <div class="grp mbtns" id="mBtns"></div>
+  </div>
+</header>
+<main>
+  <div class="view">
+    <div class="stage" id="stage">
+      <div class="cap">위에서 본 태양계 (북쪽 하늘 위에서)</div>
+      <div class="hud" id="hud"></div>
+    </div>
+  </div>
+</main>
+<section id="sky">
+  <div class="t">지구에서 본 하늘 — 황도 12궁 띠 (남쪽을 보고 선 모습)</div>
+  <canvas id="skyC"></canvas>
+  <div id="skyCap"></div>
+</section>
+<footer id="foot">
+  <div>① <b>지구는 태양 둘레를 반시계 방향으로 공전</b>해요. (북쪽 위에서 볼 때)</div>
+  <div>② 그래서 <b>지구에서 태양을 바라보는 시선도 같은 반시계 방향으로 돌아</b>, 태양 뒤쪽 배경(별자리)을 차례로 훑어 가요.</div>
+  <div>③ 그 결과 <b>태양은 별자리 사이를 서→동으로 이동</b>해요. 1년에 한 바퀴(하루에 약 1°). 이 길이 <b>황도</b>예요.</div>
+  <div class="ana">비유: 회전목마를 타고 가운데 기둥(태양)을 보면, 내가 도는 방향으로 기둥 뒤의 먼 건물(별자리)이 바뀌어 보여요. 기둥이 건물 사이를 옮겨 다니는 것처럼 보이죠.</div>
+  <div>※ 하루 동안 태양이 <b>동→서</b>로 지나가는 건 지구 <b>자전</b> 때문(일주 운동, 1시간에 15°). 별자리 사이를 <b>서→동</b>으로 천천히 가는 건 지구 <b>공전</b> 때문(연주 운동)이에요. 둘은 달라요.</div>
+</footer>
+<div id="err">three.js 를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>
+
+<script>
+  setTimeout(()=>{ if(!window.__ok) document.getElementById('err').style.display='block'; }, 9000);
+</script>
+
+<!-- 계산 모듈(화면과 분리: 검증용으로 그대로 시험함) -->
+<script id="ysmath">
+(function(root){
+  const D2R=Math.PI/180;
+  const MDAYS=[31,28,31,30,31,30,31,31,30,31,30,31];
+  const MSTART=[1]; for(let i=0;i<11;i++) MSTART.push(MSTART[i]+MDAYS[i]);   // 각 달 1일의 연중 일수
+  // 그 달 1일~말일에 태양이 있는 별자리(교과서 순서)
+  const ZODIAC=['궁수','염소','물병','물고기','양','황소','쌍둥이','게','사자','처녀','천칭','전갈'];
+  const norm=a=>((a%360)+360)%360;
+  // 태양의 황경(도). 황경은 북쪽 위에서 볼 때 반시계로 커지고 = 동쪽으로 커짐
+  function sunLon(d){
+    const g=(357.9+0.98560*(d-1))*D2R;
+    return norm(280.0+0.985647*(d-1)+1.915*Math.sin(g)+0.02*Math.sin(2*g));
+  }
+  const L0=sunLon(1);
+  const unwrap=d=>norm(sunLon(d)-L0);   // L0 에서 시작해 0~360 으로 늘어남
+  // 달별 별자리 구간의 시작(L0 기준 0~360)
+  const SEG=MSTART.map(d=>unwrap(d)); SEG.push(360);
+  function zodiacIndex(lon){ const u=norm(lon-L0); for(let k=0;k<12;k++) if(u>=SEG[k]&&u<SEG[k+1]) return k; return 11; }
+  // 3D 좌표: 황도면 = xz 평면, 북쪽 = +y, 황경 λ 방향 = (cosλ, 0, -sinλ)  (+y 위에서 내려다볼 때 반시계)
+  const dirOf=lon=>[Math.cos(lon*D2R),0,-Math.sin(lon*D2R)];
+  const R_ORB=2.6, R_RING=6.5;
+  // 지구의 일심 황경 = 태양 황경 + 180
+  function earthPos(d){ const l=sunLon(d)+180; const v=dirOf(l); return [v[0]*R_ORB,0,v[2]*R_ORB]; }
+  // 지구→태양 직선을 연장해 바깥 띠와 만나는 점 (원 중심 = 태양)
+  function hitOnRing(d){
+    const e=earthPos(d), n=Math.hypot(e[0],e[2]); const u=[-e[0]/n,0,-e[2]/n];
+    // 태양(원점)에서 u 방향으로 R_RING (지구에서 시작한 직선은 원점을 지나므로 정확히 이 점)
+    return [u[0]*R_RING,0,u[2]*R_RING];
+  }
+  // 하늘 띠(남쪽 보고 선 모습: 동쪽이 왼쪽). 0..1, 오른쪽 끝(1) = 1월 1일 태양 위치
+  const stripX=lon=>1-norm(lon-L0)/360;
+  root.YS={D2R,MDAYS,MSTART,ZODIAC,SEG,L0,sunLon,unwrap,zodiacIndex,dirOf,earthPos,hitOnRing,stripX,R_ORB,R_RING,norm};
+})(typeof window!=='undefined'?window:globalThis);
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+window.__ok = true;
+
+const YS=window.YS, D2R=YS.D2R, PR=Math.min(window.devicePixelRatio||1,2);
+const $=id=>document.getElementById(id);
+const {R_ORB,R_RING}=YS;
+const stage=$('stage');
+function label(text,cls){ const e=document.createElement('div'); e.className='lbl '+cls; e.textContent=text; return new CSS2DObject(e); }
+const v3=a=>new THREE.Vector3(a[0],a[1],a[2]);
+
+/* ---------- 장면 ---------- */
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x050914);
+const cam=new THREE.PerspectiveCamera(45,1,0.1,100);
+const rend=new THREE.WebGLRenderer({antialias:true}); rend.setPixelRatio(PR); stage.appendChild(rend.domElement);
+const lab=new CSS2DRenderer(); Object.assign(lab.domElement.style,{position:'absolute',left:0,top:0,pointerEvents:'none'}); stage.appendChild(lab.domElement);
+const ctl=new OrbitControls(cam,rend.domElement); ctl.enablePan=false; ctl.enableDamping=true; ctl.minDistance=8; ctl.maxDistance=34;
+scene.add(new THREE.AmbientLight(0x6070a0,0.9));
+const sunLight=new THREE.PointLight(0xfff2d0,3.2,0,0); scene.add(sunLight);
+
+// 태양
+const sun=new THREE.Mesh(new THREE.SphereGeometry(0.62,32,16),new THREE.MeshBasicMaterial({color:0xffc933})); scene.add(sun);
+const sl=label('태양','pl'); sl.position.set(0,-0.95,0); sun.add(sl);
+// 지구 공전 궤도 (반시계)
+{ const pts=[]; for(let i=0;i<=128;i++){ const a=i/128*360, v=YS.dirOf(a); pts.push(new THREE.Vector3(v[0]*R_ORB,0,v[2]*R_ORB)); }
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x5aa0ff}))); }
+// 공전 방향 화살표(지구 옆에서 따라다님)
+const earth=new THREE.Mesh(new THREE.SphereGeometry(0.3,24,16),new THREE.MeshLambertMaterial({color:0x3f8cff,emissive:0x0a2a66})); scene.add(earth);
+const el=label('지구','pl'); el.position.set(0,0.65,0); earth.add(el);
+const earthArrow=new THREE.Mesh(new THREE.ConeGeometry(0.16,0.5,12),new THREE.MeshBasicMaterial({color:0x7fc0ff})); scene.add(earthArrow);
+const earthArrLbl={position:{set(){}},element:{style:{}}};
+// 달(월) 점
+const monthLbls=[];
+for(let m=0;m<12;m++){
+  const d=YS.MSTART[m]+14, e=YS.earthPos(d), n=Math.hypot(e[0],e[2]);
+  const dot=new THREE.Mesh(new THREE.SphereGeometry(0.08,8,8),new THREE.MeshBasicMaterial({color:0x8fd0ff}));
+  dot.position.set(e[0],0,e[2]); scene.add(dot);
+  const l=label((m+1)+'월','mo'); l.position.set(e[0]/n*(R_ORB+0.55),0,e[2]/n*(R_ORB+0.55)); scene.add(l); monthLbls.push(l);
+}
+// 황도 12궁 띠: 달마다 색 구간 (황경 = L0 + SEG)
+const zLbls=[];
+const COL=[0x3b4f8a,0x2d6a7a,0x4a3b8a,0x2d7a5a,0x7a4a2d,0x6a2d6a,0x3b4f8a,0x2d6a7a,0x4a3b8a,0x2d7a5a,0x7a4a2d,0x6a2d6a];
+for(let k=0;k<12;k++){
+  const a0=YS.L0+YS.SEG[k], a1=YS.L0+YS.SEG[k+1];
+  const g=new THREE.RingGeometry(R_RING-0.38,R_RING+0.38,24,1,a0*D2R,(a1-a0)*D2R); g.rotateX(-Math.PI/2);
+  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:COL[k],side:THREE.DoubleSide,transparent:true,opacity:.9}));
+  scene.add(m);
+  // 경계선
+  const v=YS.dirOf(a0); const bl=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(v[0]*(R_RING-0.5),0,v[2]*(R_RING-0.5)),new THREE.Vector3(v[0]*(R_RING+0.5),0,v[2]*(R_RING+0.5))]),new THREE.LineBasicMaterial({color:0xcfd8ff})); scene.add(bl);
+  const mid=(a0+a1)/2, c=YS.dirOf(mid);
+  const l=label(YS.ZODIAC[k],'zd'); l.position.set(c[0]*(R_RING+0.95),0,c[2]*(R_RING+0.95)); scene.add(l); zLbls.push(l);
+}
+// 지구→태양→띠 연결선(노란색)
+const lineGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);
+const sline=new THREE.Line(lineGeo,new THREE.LineBasicMaterial({color:0xffe066})); scene.add(sline);
+// 띠 위 태양 표시(☀)
+const mark=new THREE.Mesh(new THREE.SphereGeometry(0.3,20,12),new THREE.MeshBasicMaterial({color:0xffd633})); scene.add(mark);
+const mk=label('☀','pl'); mk.element.style.fontSize='17px'; mk.position.set(0,0,0); mark.add(mk);
+// 서→동 화살표(반시계 접선) + 서/동 글자
+const dirCone=new THREE.Mesh(new THREE.ConeGeometry(0.22,0.7,12),new THREE.MeshBasicMaterial({color:0xbfe6b0})); scene.add(dirCone);
+const lE=label('동','dir'), lW=label('서','dir w'); scene.add(lE); scene.add(lW);
+// 1달 뒤 위치(희미한 점)
+const ghost=new THREE.Mesh(new THREE.SphereGeometry(0.2,16,10),new THREE.MeshBasicMaterial({color:0xffd633,transparent:true,opacity:.4})); scene.add(ghost);
+
+/* ---------- 상태 ---------- */
+let day=15, playing=false, last=0;
+const dayIn=$('day');
+const mBtns=$('mBtns');
+for(let m=0;m<12;m++){ const b=document.createElement('button'); b.textContent=(m+1)+'월'; b.dataset.m=m; mBtns.appendChild(b); }
+function dateStr(d){ let m=0; while(m<11&&d>=YS.MSTART[m+1]) m++; return {m, txt:(m+1)+'월 '+(Math.floor(d)-YS.MSTART[m]+1)+'일'}; }
+
+const skyC=$('skyC'), sg=skyC.getContext('2d');
+function drawSky(lon, ci){
+  const W=skyC.clientWidth, H=skyC.clientHeight; if(!W) return;
+  if(skyC.width!==Math.round(W*PR)||skyC.height!==Math.round(H*PR)){ skyC.width=Math.round(W*PR); skyC.height=Math.round(H*PR); }
+  sg.setTransform(PR,0,0,PR,0,0); sg.clearRect(0,0,W,H);
+  const top=34, bh=34;
+  for(let k=0;k<12;k++){
+    const xr=W*(1-YS.SEG[k]/360), xl=W*(1-YS.SEG[k+1]/360);
+    sg.fillStyle=k===ci?'#6b5a1e':'#'+COL[k].toString(16).padStart(6,'0'); sg.fillRect(xl,top,xr-xl,bh);
+    sg.strokeStyle='#cfd8ff'; sg.lineWidth=1; sg.strokeRect(xl+.5,top+.5,xr-xl,bh);
+    sg.fillStyle=k===ci?'#ffe27a':'#e8eefc'; sg.font=(k===ci?'800 ':'600 ')+(W<420?'9.5':'11')+'px sans-serif'; sg.textAlign='center'; sg.textBaseline='middle';
+    sg.fillText(YS.ZODIAC[k],(xl+xr)/2,top+bh/2);
+    sg.fillStyle='#8fa6e0'; sg.font='9px sans-serif'; sg.fillText((k+1)+'월',(xl+xr)/2,top+bh+9);
+  }
+  // 동/서 안내
+  sg.fillStyle='#bfe6b0'; sg.font='800 12px sans-serif'; sg.textAlign='left'; sg.fillText('◀ 동쪽',4,9);
+  sg.fillStyle='#ffb070'; sg.textAlign='right'; sg.fillText('서쪽 ▶',W-4,9);
+  // 태양 아이콘
+  const sx=W*YS.stripX(lon), sy=top-12;
+  function sunIcon(x,y,a){ sg.globalAlpha=a; sg.fillStyle='#ffd633'; sg.strokeStyle='#ffd633'; sg.lineWidth=1.5;
+    for(let i=0;i<8;i++){ const t=i*Math.PI/4; sg.beginPath(); sg.moveTo(x+Math.cos(t)*8,y+Math.sin(t)*8); sg.lineTo(x+Math.cos(t)*12,y+Math.sin(t)*12); sg.stroke(); }
+    sg.beginPath(); sg.arc(x,y,6.5,0,7); sg.fill(); sg.globalAlpha=1; }
+  // 1개월 뒤 위치까지 화살표(왼쪽 = 동쪽)
+  const lon2=YS.sunLon(day+30), x2raw=W*YS.stripX(lon2);
+  sg.strokeStyle='#bfe6b0'; sg.fillStyle='#bfe6b0'; sg.lineWidth=2.2;
+  const ay=sy+1;
+  function arrow(xa,xb){ sg.beginPath(); sg.moveTo(xa,ay); sg.lineTo(xb,ay); sg.stroke(); sg.beginPath(); sg.moveTo(xb-7,ay); sg.lineTo(xb+1,ay-5); sg.lineTo(xb+1,ay+5); sg.closePath(); sg.fill(); }
+  // 조금 아래에 선을 그어 겹침을 줄임
+  if(x2raw<=sx){ arrow(sx-12,Math.max(x2raw+8,2)); sunIcon(x2raw,sy,.35); }
+  else { arrow(sx-12,8); arrow(W-2,x2raw+8); sunIcon(x2raw,sy,.35); }
+  sunIcon(sx,sy,1);
+  sg.fillStyle='#bfe6b0'; sg.font='700 10.5px sans-serif'; sg.textAlign='center'; sg.fillText('1달 뒤 →',Math.min(Math.max(sx-34,26),W-26),sy+16<top?sy+14:top-1);
+}
+
+function update(){
+  const d=day, lon=YS.sunLon(d), ci=YS.zodiacIndex(lon), ds=dateStr(Math.floor(d));
+  $('dateTxt').textContent=ds.txt; dayIn.value=d;
+  mBtns.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.m===ds.m));
+  const e=YS.earthPos(d), h=YS.hitOnRing(d);
+  earth.position.set(e[0],0,e[2]); earth.rotation.y=d*2;
+  // 지구 이동 방향 화살표 (반시계 접선)
+  const ea=YS.sunLon(d)+180, tg=new THREE.Vector3(-Math.sin(ea*D2R),0,-Math.cos(ea*D2R));
+  earthArrow.position.set(e[0]+tg.x*0.65,0,e[2]+tg.z*0.65);
+  earthArrow.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),tg);
+  earthArrLbl.position.set(0,0.1,0); earthArrLbl.element.style.transform='';
+  // 선과 표시
+  sline.geometry.setFromPoints([v3(e),v3(h)]);
+  mark.position.set(h[0],0,h[2]);
+  const ht=new THREE.Vector3(-Math.sin(lon*D2R),0,-Math.cos(lon*D2R));      // 황경이 커지는 쪽 = 동쪽 = 반시계 접선
+  const hp=v3(h);
+  dirCone.position.copy(hp).addScaledVector(ht,0.75); dirCone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),ht);
+  const lp=(sg2)=>{ const a=lon+sg2, v=YS.dirOf(a); return [v[0]*(R_RING-1.05),0,v[2]*(R_RING-1.05)]; };
+  const pe=lp(+11), pw=lp(-11); lE.position.set(...pe); lW.position.set(...pw);
+  const g2=YS.hitOnRing(d+30); ghost.position.set(g2[0],0,g2[2]);
+  zLbls.forEach((l,k)=>{ l.element.classList.toggle('cur',k===ci); });
+  monthLbls.forEach((l,k)=>{ l.element.classList.toggle('cur',k===ds.m); });
+  $('hud').innerHTML='지금 태양은 <b>'+YS.ZODIAC[ci]+'자리</b> 앞에 있어요 <span style="color:#9fb0d4">('+ds.txt+')</span><br>지구가 반시계로 돌면 태양은 띠 위를 <b>서→동(반시계)</b>으로 가요';
+  $('skyCap').innerHTML='<b>'+ds.txt+'</b>: 태양은 <b>'+YS.ZODIAC[ci]+'자리</b> 쪽. 달이 바뀌면 태양은 <b>왼쪽(동쪽)</b>으로 한 칸씩 이동 → 서→동.';
+  drawSky(lon,ci);
+}
+function resize(){
+  const w=stage.clientWidth, h=stage.clientHeight; if(!w||!h) return;
+  rend.setSize(w,h); lab.setSize(w,h); cam.aspect=w/h; cam.updateProjectionMatrix();
+}
+function homeCam(){
+  const w=stage.clientWidth||1,h=stage.clientHeight||1, asp=w/h;
+  const t=Math.tan(cam.fov*D2R/2);
+  const need=(R_RING+2.5)/(t*Math.min(asp,1.6));          // 가로에 맞추기
+  const needV=(R_RING+2.5)/t*0.86;                         // 세로에 맞추기(비스듬히 보므로 조금 줄임)
+  const dist=Math.max(need,needV*0.9,12);
+  const dir=new THREE.Vector3(0,0.86,0.5).normalize();
+  cam.position.copy(dir.multiplyScalar(dist)); ctl.target.set(0,0,0); ctl.update();
+}
+function resizeAll(){ resize(); homeCam(); update(); }
+window.addEventListener('resize',resizeAll);
+new ResizeObserver(()=>{ resize(); drawSky(YS.sunLon(day),YS.zodiacIndex(YS.sunLon(day))); }).observe(stage);
+
+/* ---------- 조작 ---------- */
+dayIn.addEventListener('input',()=>{ day=+dayIn.value; update(); });
+mBtns.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; day=YS.MSTART[+b.dataset.m]+14; stop(); update(); });
+function stop(){ playing=false; $('play').textContent='▶ 재생'; $('play').classList.remove('on'); }
+$('play').addEventListener('click',()=>{ playing=!playing; $('play').textContent=playing?'⏸ 멈춤':'▶ 재생'; $('play').classList.toggle('on',playing); last=0; });
+$('infoBtn').addEventListener('click',()=>{ document.body.classList.toggle('info'); setTimeout(resizeAll,30); });
+if(innerWidth>600) document.body.classList.add('info');
+
+function loop(t){
+  requestAnimationFrame(loop);
+  if(playing){ if(last){ day+= (t-last)/1000*36; if(day>=366) day-=365; } last=t; update(); }
+  ctl.update(); rend.render(scene,cam); lab.render(scene,cam);
+}
+resizeAll(); requestAnimationFrame(loop);
+window.__ys={ get day(){return day;}, set day(v){day=v;update();}, project:(p)=>{ const v=new THREE.Vector3(...p).project(cam); return [v.x,v.y]; }, cam };
+</script>
+</body>
+</html>
